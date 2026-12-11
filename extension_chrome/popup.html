@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cashea Auto Preguntas</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 310px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .header {
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .dot-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: #facc15;
+      color: #111827;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+    }
+    .status-pill.ok { background: #166534; color: #dcfce7; }
+    .status-pill.err { background: #991b1b; color: #fee2e2; }
+    .body { padding: 12px 14px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+    .label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #d1d5db;
+      font-size: 13px;
+    }
+    .row-check {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .btns {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    button {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary { background: #facc15; color: #111827; }
+    .btn-dark { background: #111827; color: #ffffff; }
+    .btn-light { background: #ffffff; color: #111827; border: 1.5px solid #d1d5db; }
+    .msg {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #4b5563;
+      text-align: center;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="dot-logo">C</div>
+      <span>Cashea Auto</span>
+    </div>
+    <span class="status-pill" id="serverStatus">Verificando...</span>
+  </div>
+
+  <div class="body">
+    <div class="card">
+      <div id="botMsg">Conectando con servidor local...</div>
+    </div>
+
+    <div class="card">
+      <label class="label" for="serverUrl">Servidor local FastAPI</label>
+      <input id="serverUrl" type="text" value="http://127.0.0.1:8000" />
+      <label class="row-check">
+        <span>Sincronización activa</span>
+        <input id="enabledToggle" type="checkbox" checked />
+      </label>
+      <label class="row-check">
+        <span>Auto-actualizar lista (10 min)</span>
+        <input id="autoRefreshToggle" type="checkbox" checked />
+      </label>
+    </div>
+
+    <div class="btns">
+      <button class="btn-primary" id="btnSyncNow" type="button">Sincronizar ahora</button>
+      <button class="btn-dark" id="btnOpenDashboard" type="button">Abrir Dashboard Móvil</button>
+      <button class="btn-light" id="btnOpenCashea" type="button">Abrir Preguntas Cashea</button>
+    </div>
+
+    <div class="msg" id="feedbackMsg"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

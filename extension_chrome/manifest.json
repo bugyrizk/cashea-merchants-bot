@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Cashea Merchants · Auto Preguntas",
+  "version": "1.0.0",
+  "description": "Sincroniza preguntas y publica respuestas de Cashea Merchants con tu servidor local FastAPI y Dashboard móvil.",
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://merchants.cashea.app/*",
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://merchants.cashea.app/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Cashea Auto Preguntas",
+    "default_popup": "popup.html"
+  }
+}

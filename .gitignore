@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+config_cashea.json
+estado_bot.json
+preguntas_cashea.json
+sesion_cashea/
+sesion_webview2/
+cache_imagenes/

@@ -1,0 +1,3539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFDE54" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cashea Bot" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <title>Cashea Merchant Web · Panel Móvil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&family=Poppins:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --white: #ffffff;
+      --smoke: #fefefe;
+      --surface-soft: #f7f7f8;
+      --nav-active: #f2f2f3;
+      --ink: #181919;
+      --charcoal: #303134;
+      --muted: #61646b;
+      --border: #e6e7e8;
+      --border-soft: #f2f2f2;
+      --yellow: #ffde54;
+      --yellow-soft: #fff5cc;
+      --red: #b61f16;
+      --red-soft: #fef2f2;
+      --green: #166534;
+      --green-soft: #dcfce7;
+      --blue: #1e40af;
+      --blue-soft: #dbeafe;
+      --warn: #92400e;
+      --warn-soft: #fef3c7;
+      --sidebar-w: 224px;
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-sidebar: 0 4px 48px 0 rgba(0, 0, 0, 0.08), 0 8px 12px 0 rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 2px 10px rgba(24, 25, 25, 0.04);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--white);
+      color: var(--ink);
+      font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Shell layout (Cashea desktop sidebar + mobile drawer) */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      background: var(--white);
+    }
+
+    /* Mobile top bar (visible < 960px) */
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--smoke);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .mobile-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hamburger-btn, .top-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--charcoal);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .mobile-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Sidebar (exact Cashea aesthetic) */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 25, 25, 0.45);
+      z-index: 45;
+    }
+
+    .sidebar-overlay.open { display: block; }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--smoke);
+      box-shadow: var(--shadow-sidebar);
+      padding: 20px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 46;
+      transition: transform 0.22s ease, width 0.2s ease;
+    }
+
+    .sidebar-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .cashea-logo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .cashea-c-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--yellow);
+      color: var(--ink);
+      font-family: "Poppins", "Open Sans", sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .cashea-wordmark {
+      font-family: "Poppins", "Open Sans", sans-serif;
+      font-weight: 700;
+      font-size: 21px;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+
+    .cashea-wordmark span {
+      color: var(--yellow);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-item {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: var(--radius-lg);
+      border: none;
+      background: transparent;
+      color: var(--charcoal);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: var(--nav-active);
+      color: var(--ink);
+    }
+
+    .nav-item.active {
+      font-weight: 700;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      color: var(--charcoal);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      flex-shrink: 0;
+    }
+
+    .nav-count {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-count.zero {
+      background: #e5e7eb;
+      color: var(--muted);
+    }
+
+    .nav-group-toggle {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--charcoal);
+    }
+
+    .nav-sublist {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 12px;
+      margin-bottom: 4px;
+    }
+
+    .nav-sublist.collapsed {
+      display: none;
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 4px;
+    }
+
+    .merchant-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-lg);
+      padding: 9px 8px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      text-align: left;
+      margin-top: 4px;
+    }
+
+    .merchant-btn:hover,
+    .merchant-btn.active {
+      background: var(--nav-active);
+    }
+
+    .merchant-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--nav-active);
+      border: 1px solid var(--border);
+      color: var(--charcoal);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .merchant-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .merchant-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .merchant-role {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Main content area */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 22px 28px calc(76px + env(safe-area-inset-bottom));
+      max-width: 1160px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .page-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .breadcrumb {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .breadcrumb a, .breadcrumb button {
+      border: none;
+      background: none;
+      padding: 0;
+      color: var(--muted);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .breadcrumb .current {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .topbar-status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--smoke);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--charcoal);
+    }
+
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    .conn-pill.syncing .conn-dot { background: var(--yellow); }
+    .conn-pill.offline .conn-dot { background: var(--red); }
+
+    /* Page headings (exact Cashea typography) */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+      margin: 0 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .header-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Cashea Buttons */
+    .btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-lg);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      transition: background 0.14s ease, transform 0.08s ease, opacity 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--charcoal);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #181919; }
+
+    .btn-yellow {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+    .btn-yellow:hover { background: #f5d038; }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--charcoal);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--nav-active); }
+
+    .btn-outline.copied {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: #86efac;
+    }
+
+    .btn-danger-outline {
+      background: var(--white);
+      color: var(--red);
+      border-color: #fecaca;
+    }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+
+    .btn-danger {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+    }
+
+    /* Bot live banner */
+    .bot-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      margin-bottom: 16px;
+    }
+
+    .bot-banner.activo {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .bot-banner.requiere_login,
+    .bot-banner.requiere_verificacion {
+      background: var(--yellow-soft);
+      border-color: #f5d038;
+      color: #713f12;
+    }
+
+    .bot-banner.error {
+      background: var(--red-soft);
+      border-color: #fecaca;
+      color: var(--red);
+    }
+
+    .bot-banner-title {
+      font-weight: 700;
+      font-size: 13px;
+      margin: 0 0 2px;
+    }
+
+    .bot-banner-msg {
+      margin: 0;
+      font-size: 12.5px;
+      opacity: 0.92;
+    }
+
+    .bot-banner-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Cashea Tabs */
+    .cashea-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .cashea-tab {
+      border: none;
+      background: transparent;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2.5px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      margin-bottom: -1px;
+    }
+
+    .cashea-tab.active {
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom-color: var(--charcoal);
+    }
+
+    .tab-pill {
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--nav-active);
+      color: var(--charcoal);
+    }
+
+    .cashea-tab.active .tab-pill {
+      background: var(--charcoal);
+      color: #ffffff;
+    }
+
+    /* Search & filters */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .text-input:focus, .select-input:focus {
+      border-color: var(--charcoal);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: var(--nav-active);
+      color: var(--charcoal);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+
+    .search-clear.visible { display: grid; place-items: center; }
+
+    .chips-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--charcoal);
+      color: #ffffff;
+      border-color: var(--charcoal);
+    }
+
+    /* Question cards (Cashea clean table-card hybrid) */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .q-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .q-card.queued {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .q-card.reporting {
+      border-color: #fca5a5;
+      background: #fff8f8;
+    }
+
+    .q-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badges-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .badge-nueva { background: var(--yellow); color: var(--ink); }
+    .cat-precio   { background: #fef9c3; color: #854d0e; }
+    .cat-stock    { background: #dcfce7; color: #166534; }
+    .cat-envio    { background: #dbeafe; color: #1e40af; }
+    .cat-cuotas   { background: #f3e8ff; color: #6b21a8; }
+    .cat-garantia { background: #ffedd5; color: #9a3412; }
+    .cat-otro     { background: var(--nav-active); color: var(--charcoal); }
+
+    .st-pendiente          { background: var(--warn-soft); color: var(--warn); }
+    .st-lista_para_enviar  { background: var(--blue-soft); color: var(--blue); }
+    .st-lista_para_reportar{ background: var(--red-soft); color: var(--red); }
+    .st-respondida_manual  { background: #ede9fe; color: #5b21b6; }
+    .st-publicada          { background: var(--green-soft); color: var(--green); }
+    .st-reportada          { background: var(--red-soft); color: var(--red); }
+
+    .q-date {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .q-product-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .q-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 14px;
+      background: var(--yellow-soft);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .q-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .q-thumb:hover {
+      border-color: var(--charcoal);
+    }
+
+    .q-specs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--charcoal);
+    }
+
+    /* Menú ⋮ exacto de Cashea (Responder / Reportar / Ver producto) */
+    .q-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kebab-wrap {
+      position: relative;
+    }
+
+    .kebab-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--charcoal);
+      font-size: 20px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .kebab-btn:hover,
+    .kebab-btn[aria-expanded="true"] {
+      background: var(--nav-active);
+      border-color: var(--border);
+    }
+
+    .kebab-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 196px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(24, 25, 25, 0.14);
+      padding: 6px;
+      z-index: 35;
+      display: none;
+    }
+
+    .kebab-menu.open {
+      display: block;
+    }
+
+    .kebab-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .kebab-item:hover {
+      background: var(--nav-active);
+    }
+
+    .kebab-item.destructive {
+      color: var(--red);
+    }
+
+    .kebab-item.destructive:hover {
+      background: var(--red-soft);
+    }
+
+    .kebab-sep {
+      height: 1px;
+      background: var(--border-soft);
+      margin: 5px 6px;
+    }
+
+    .product-preview-img-wrap {
+      width: 100%;
+      max-height: 300px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .product-preview-img-wrap img {
+      max-width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Botón pequeño con menú desplegable de respuestas rápidas */
+    .qr-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .qr-trigger {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--charcoal);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .qr-trigger:hover,
+    .qr-trigger[aria-expanded="true"] {
+      background: var(--yellow-soft);
+      border-color: #f5d038;
+      color: var(--ink);
+    }
+
+    .qr-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: min(310px, calc(100vw - 44px));
+      max-height: 320px;
+      overflow-y: auto;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(24, 25, 25, 0.16);
+      padding: 6px;
+      z-index: 36;
+      display: none;
+    }
+
+    .qr-menu.open { display: block; }
+
+    .qr-option {
+      width: 100%;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      display: block;
+    }
+
+    .qr-option:hover { background: var(--nav-active); }
+
+    .qr-option-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .qr-option-preview {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .qr-edit-row {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qr-edit-row-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .qr-edit-row-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .qr-edit-row-text {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .qr-edit-row-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .q-product-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 2px;
+    }
+
+    .q-product-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .q-bubble {
+      background: var(--surface-soft);
+      border-left: 3px solid var(--yellow);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 14.5px;
+      color: var(--ink);
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .q-reply-box {
+      background: #f0fdf4;
+      border-left: 3px solid #22c55e;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      color: #14532d;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .reply-textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: var(--ink);
+      resize: vertical;
+      outline: none;
+    }
+
+    .reply-textarea:focus {
+      border-color: var(--charcoal);
+      box-shadow: 0 0 0 3px rgba(255, 222, 84, 0.4);
+    }
+
+    .helper-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 5px 0 12px;
+    }
+
+    .q-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .q-actions .btn-primary { flex: 1.4; min-width: 160px; }
+    .q-actions .btn-outline { flex: 1; min-width: 120px; }
+
+    /* Views for mirrored Cashea sections */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .hero-cashea {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 24px;
+      align-items: center;
+      padding: 28px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(135deg, #ffffff 0%, #fffdf2 100%);
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .hero-title {
+      font-family: "Poppins", "Open Sans", sans-serif;
+      font-size: 36px;
+      line-height: 1.15;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 10px;
+    }
+
+    .hero-badge-art {
+      background: var(--yellow);
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    .hero-badge-art .big-c {
+      font-family: "Poppins", sans-serif;
+      font-size: 54px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .cashea-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cashea-card h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .cashea-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .kpi-num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .mint-banner {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .table-preview {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    .table-preview th {
+      background: var(--surface-soft);
+      color: var(--charcoal);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-preview td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--muted);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+    }
+
+    .table-scroll .table-preview { border: none; }
+
+    .empty-state {
+      text-align: center;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      color: var(--muted);
+      background: var(--smoke);
+    }
+
+    /* Modals (Settings & Reportar) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 25, 25, 0.56);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--white);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+      .modal-sheet { border-radius: 20px; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .settings-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface-soft);
+      margin-bottom: 12px;
+    }
+
+    .settings-box h3 {
+      margin: 0 0 4px;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .settings-help {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--charcoal);
+      margin-bottom: 4px;
+    }
+
+    .inline-row { display: flex; gap: 8px; }
+    .inline-row .text-input { flex: 1; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(24px);
+      background: var(--ink);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Mini Pantalla Inicial de Login Cashea (Web / PWA / App móvil) */
+    .login-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: linear-gradient(160deg, #fffdf2 0%, #f7f7f8 65%, #ffffff 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .login-gate.open { display: flex; }
+
+    .mini-browser-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(24, 25, 25, 0.14);
+      overflow: hidden;
+    }
+
+    .mini-browser-bar {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-dots {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #d1d5db;
+    }
+    .mini-dots span:nth-child(1) { background: #f87171; }
+    .mini-dots span:nth-child(2) { background: #fbbf24; }
+    .mini-dots span:nth-child(3) { background: #34d399; }
+
+    .mini-url-pill {
+      flex: 1;
+      min-width: 0;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--charcoal);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-browser-body {
+      padding: 22px 20px 20px;
+      text-align: center;
+    }
+
+    .mini-logo-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mini-title {
+      font-family: "Poppins", "Open Sans", sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+
+    .mini-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    .mini-status-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--yellow-soft);
+      color: #713f12;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .mini-status-box.ok {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .mini-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mini-actions .btn { width: 100%; }
+
+    .mini-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 14px 0 0;
+      line-height: 1.45;
+    }
+
+    /* Responsive mobile */
+    @media (max-width: 960px) {
+      .app-shell { display: block; }
+      .mobile-bar { display: flex; }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 268px;
+        transform: translateX(-105%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { padding: 14px 14px calc(76px + env(safe-area-inset-bottom)); }
+      .page-title { font-size: 22px; }
+      .hero-cashea { grid-template-columns: 1fr; padding: 18px; }
+      .hero-title { font-size: 24px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===================== MINI PANTALLA INICIAL DE LOGIN CASHEA ===================== -->
+  <div class="login-gate" id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginGateTitle">
+    <div class="mini-browser-card">
+      <div class="mini-browser-bar">
+        <div class="mini-dots"><span></span><span></span><span></span></div>
+        <div class="mini-url-pill">🔒 https://merchants.cashea.app/login</div>
+      </div>
+      <div class="mini-browser-body">
+        <div class="mini-logo-row">
+          <span class="cashea-c-mark">c</span>
+          <span class="cashea-wordmark">cashea<span>.</span></span>
+        </div>
+        <h2 class="mini-title" id="loginGateTitle">Inicia sesión en Cashea</h2>
+        <p class="mini-desc">
+          Abre la mini pantalla web de Cashea para iniciar sesión manualmente. Al completarlo, entrarás automáticamente a la interfaz del bot.
+        </p>
+
+        <div class="mini-status-box" id="loginGateStatus">
+          <span>⏳</span>
+          <span id="loginGateStatusText">Esperando inicio de sesión...</span>
+        </div>
+
+        <div class="mini-actions">
+          <button class="btn btn-yellow" id="btnOpenMiniCashea" type="button">🌐 Abrir mini pantalla de Cashea</button>
+          <button class="btn btn-outline" id="btnOpenPcBotLogin" type="button">💻 Abrir ventana de login del Bot (PC)</button>
+          <button class="btn btn-primary" id="btnEnterBotNow" type="button">Ya inicié sesión · Ir al Bot →</button>
+        </div>
+
+        <p class="mini-note">
+          Por seguridad de Cashea (<code>X-Frame-Options: DENY</code>), la pantalla de acceso se abre en una mini ventana emergente segura (y en app nativa Android/iOS dentro del WebView del sistema).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile top bar -->
+  <header class="mobile-bar">
+    <div class="mobile-left">
+      <button class="hamburger-btn" id="openDrawerBtn" type="button" aria-label="Abrir menú">☰</button>
+      <button class="cashea-logo-btn" data-nav="inicio" type="button" style="padding:0;">
+        <span class="cashea-c-mark">c</span>
+        <span class="cashea-wordmark">cashea<span>.</span></span>
+      </button>
+    </div>
+    <div class="mobile-right">
+      <div class="conn-pill syncing" id="connPillMobile">
+        <span class="conn-dot"></span>
+        <span id="connTextMobile">Sync</span>
+      </div>
+      <button class="top-icon-btn" id="settingsBtnMobile" type="button" aria-label="Configuración">⚙</button>
+    </div>
+  </header>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <!-- Exact Cashea Merchants Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top-row">
+        <button class="cashea-logo-btn" data-nav="inicio" type="button">
+          <span class="cashea-c-mark">c</span>
+          <span class="cashea-wordmark">cashea<span>.</span></span>
+        </button>
+        <button class="top-icon-btn" id="closeDrawerBtn" type="button" aria-label="Cerrar menú" style="display:none;width:32px;height:32px;font-size:15px;">×</button>
+      </div>
+
+      <nav class="nav-list" aria-label="Navegación Cashea Merchants">
+        <button class="nav-item" data-nav="ordenes" type="button">
+          <span class="nav-item-left"><span class="nav-icon">🧾</span><span class="nav-label">Órdenes</span></span>
+        </button>
+        <button class="nav-item" data-nav="cierre" type="button">
+          <span class="nav-item-left"><span class="nav-icon">🧮</span><span class="nav-label">Cierre de caja</span></span>
+        </button>
+        <button class="nav-item" data-nav="movimientos" type="button">
+          <span class="nav-item-left"><span class="nav-icon">⇄</span><span class="nav-label">Movimientos</span></span>
+        </button>
+        <button class="nav-item" data-nav="beneficios" type="button">
+          <span class="nav-item-left"><span class="nav-icon">♡</span><span class="nav-label">Beneficios del Club</span></span>
+          <span class="nav-dot"></span>
+        </button>
+        <button class="nav-item" data-nav="reportes" type="button">
+          <span class="nav-item-left"><span class="nav-icon">📈</span><span class="nav-label">Reportes</span></span>
+        </button>
+
+        <!-- Grupo Tienda online -->
+        <button class="nav-item nav-group-toggle" id="tiendaToggle" type="button" aria-expanded="true">
+          <span class="nav-label">Tienda online</span>
+          <span id="tiendaChevron">▴</span>
+        </button>
+        <div class="nav-sublist" id="tiendaItems">
+          <button class="nav-item" data-nav="inventario" type="button">
+            <span class="nav-item-left"><span class="nav-icon">🏷</span><span class="nav-label">Inventario</span></span>
+          </button>
+          <button class="nav-item" data-nav="entregas" type="button">
+            <span class="nav-item-left"><span class="nav-icon">📦</span><span class="nav-label">Entregas</span></span>
+            <span class="nav-dot"></span>
+          </button>
+          <button class="nav-item active" data-nav="preguntas" type="button">
+            <span class="nav-item-left"><span class="nav-icon">💬</span><span class="nav-label">Preguntas</span></span>
+            <span class="nav-count zero" id="sidebarPreguntasCount">0</span>
+          </button>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <button class="nav-item" data-nav="ayuda" type="button">
+          <span class="nav-item-left"><span class="nav-icon">🛟</span><span class="nav-label">Ayuda</span></span>
+        </button>
+        <button class="nav-item" data-nav="negocio" type="button">
+          <span class="nav-item-left"><span class="nav-icon">🏪</span><span class="nav-label">Mi Negocio</span></span>
+          <span class="nav-dot"></span>
+        </button>
+        <button class="nav-item" id="settingsBtnSidebar" type="button">
+          <span class="nav-item-left"><span class="nav-icon">⚙</span><span class="nav-label">Bot y Alertas</span></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <button class="merchant-btn" data-nav="cuenta" type="button">
+        <div class="merchant-avatar" id="sidebarMerchantAvatar">C</div>
+        <div class="merchant-info">
+          <div class="merchant-name" id="sidebarMerchantName">Cuenta Cashea</div>
+          <div class="merchant-role">Owner · Merchant Web</div>
+        </div>
+      </button>
+      <button class="btn btn-outline btn-sm" id="btnSwitchAccountSidebar" type="button" style="width:100%;margin-top:8px;">
+        🔄 Cambiar cuenta
+      </button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <div class="page-topbar">
+        <div class="breadcrumb" id="breadcrumb">
+          <button type="button" data-nav="inicio">Inicio</button>
+          <span>/</span>
+          <span class="current" id="breadcrumbCurrent">Preguntas</span>
+        </div>
+        <div class="topbar-status-group">
+          <div class="conn-pill syncing" id="connPill">
+            <span class="conn-dot"></span>
+            <span id="connText">Sincronizando</span>
+          </div>
+          <span style="font-size:12px;color:var(--muted);font-weight:600;" id="lastSyncText">Conectando...</span>
+          <button class="btn btn-outline btn-sm" id="refreshBtn" type="button">↻ Actualizar</button>
+          <button class="btn btn-outline btn-sm" id="settingsBtnDesktop" type="button">⚙ Bot / Alertas</button>
+        </div>
+      </div>
+
+      <!-- Live Bot Status Banner -->
+      <section class="bot-banner" id="botBanner">
+        <div>
+          <p class="bot-banner-title" id="botBannerTitle">Estado del bot</p>
+          <p class="bot-banner-msg" id="botBannerMsg">Consultando servidor local...</p>
+        </div>
+        <div class="bot-banner-actions">
+          <button class="btn btn-yellow btn-sm" id="btnReopenLoginGate" type="button" style="display:none;">🔑 Conectar Cashea</button>
+          <button class="btn btn-outline btn-sm" id="btnBannerConfig" type="button" style="display:none;">⚙ Configurar</button>
+          <button class="btn btn-outline btn-sm" id="btnCheckNow" type="button">Revisar ahora</button>
+          <a class="btn btn-primary btn-sm" id="btnOpenRealCashea" href="https://merchants.cashea.app/preguntas" target="_blank" rel="noopener">Abrir en Cashea ↗</a>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW: PREGUNTAS (LIVE) ===================== -->
+      <section class="view-section active" id="view-preguntas">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Preguntas de tus compradores</h1>
+            <p class="page-subtitle">Responde las consultas con borrador IA, cópialas o repórtalas directo desde tu móvil.</p>
+          </div>
+          <div class="header-ctas">
+            <button class="btn btn-outline" id="btnOpenQuickRepliesTop" type="button">⚡ Respuestas rápidas</button>
+            <a class="btn btn-outline" href="https://merchants.cashea.app/preguntas" target="_blank" rel="noopener">Ver en Cashea ↗</a>
+          </div>
+        </div>
+
+        <div class="cashea-tabs" role="tablist">
+          <button class="cashea-tab active" id="tabPendientes" type="button" role="tab" aria-selected="true">
+            Pendientes <span class="tab-pill" id="countPendientes">0</span>
+          </button>
+          <button class="cashea-tab" id="tabHistorial" type="button" role="tab" aria-selected="false">
+            Respondidas <span class="tab-pill" id="countHistorial">0</span>
+          </button>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="search-box">
+            <input id="searchInput" class="text-input" type="search" placeholder="Buscar por SKU, producto, cliente o pregunta..." autocomplete="off" />
+            <button id="clearSearchBtn" class="search-clear" type="button" aria-label="Limpiar">×</button>
+          </div>
+        </div>
+
+        <div class="cards-stack" id="cardsContainer" aria-live="polite"></div>
+      </section>
+
+      <!-- ===================== VIEW: INICIO ===================== -->
+      <section class="view-section" id="view-inicio">
+        <div class="hero-cashea">
+          <div>
+            <h1 class="hero-title">Tu negocio, más ágil y centralizado</h1>
+            <p class="page-subtitle" style="margin-bottom:16px;">
+              Con tu Merchant Web vas a poder crear órdenes, ver el historial de ventas, responder preguntas con IA y consultar información relevante de tu negocio con Cashea.
+            </p>
+            <div class="header-ctas">
+              <button class="btn btn-primary" data-nav="preguntas" type="button">Ir a Preguntas</button>
+              <a class="btn btn-yellow" href="https://merchants.cashea.app/orders" target="_blank" rel="noopener">Crear orden ↗</a>
+            </div>
+          </div>
+          <div class="hero-badge-art">
+            <div class="big-c">c</div>
+            <div style="font-weight:800;font-size:15px;margin-top:6px;">Cashea Merchant Web</div>
+            <div style="font-size:12px;opacity:0.85;margin-top:4px;">Panel local + alertas móviles</div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:18px;">
+          <div class="cashea-card">
+            <div>
+              <p>Preguntas pendientes</p>
+              <div class="kpi-num" id="kpiPendientes">0</div>
+            </div>
+            <button class="btn btn-outline btn-sm" data-nav="preguntas" type="button">Ver pendientes</button>
+          </div>
+          <div class="cashea-card">
+            <div>
+              <p>Respondidas / Historial</p>
+              <div class="kpi-num" id="kpiRespondidas">0</div>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btnGoHistorial" type="button">Ver respondidas</button>
+          </div>
+          <div class="cashea-card">
+            <div>
+              <p>Intervalo automático</p>
+              <div class="kpi-num" id="kpiInterval">10 min</div>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btnHomeSettings" type="button">Configurar alertas</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="cashea-card">
+            <div>
+              <h3>Entregas online</h3>
+              <p>Consulta pedidos por despachar, descarga guías y confirma preparación o entrega.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" data-nav="entregas" type="button">Abrir Entregas</button>
+          </div>
+          <div class="cashea-card">
+            <div>
+              <h3>Tu inventario</h3>
+              <p>Busca por SKU, actualiza precios, stock y gestiona tus publicaciones activas.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" data-nav="inventario" type="button">Abrir Inventario</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW: ÓRDENES ===================== -->
+      <section class="view-section" id="view-ordenes">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Tus órdenes</h1>
+            <p class="page-subtitle">Crea, busca, filtra o cancela órdenes en pocos clics.</p>
+          </div>
+          <div class="header-ctas">
+            <a class="btn btn-primary" href="https://merchants.cashea.app/orders" target="_blank" rel="noopener">Crear orden ↗</a>
+          </div>
+        </div>
+
+        <div class="cashea-tabs">
+          <a class="cashea-tab active" href="https://merchants.cashea.app/orders" target="_blank" rel="noopener">Todas</a>
+          <a class="cashea-tab" href="https://merchants.cashea.app/orders" target="_blank" rel="noopener">Link</a>
+          <a class="cashea-tab" href="https://merchants.cashea.app/orders" target="_blank" rel="noopener">Online</a>
+          <a class="cashea-tab" href="https://merchants.cashea.app/orders" target="_blank" rel="noopener">Checkout Web</a>
+        </div>
+
+        <div class="table-scroll" style="margin-bottom:14px;">
+          <table class="table-preview">
+            <thead>
+              <tr>
+                <th>Canal</th><th>Sucursal</th><th>Caja</th><th>Fecha</th><th>Orden</th><th>Monto</th><th>Factura</th><th>Estado</th><th>Entrega</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="9" style="text-align:center;padding:24px;">
+                  Abre el módulo oficial de <strong>Órdenes</strong> en Cashea Merchants para consultar, filtrar por factura/fecha o crear nuevas órdenes con tu sesión activa.<br /><br />
+                  <a class="btn btn-primary btn-sm" href="https://merchants.cashea.app/orders" target="_blank" rel="noopener">Abrir Tus órdenes en Cashea ↗</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW: CIERRE DE CAJA ===================== -->
+      <section class="view-section" id="view-cierre">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Cierre de caja</h1>
+            <p class="page-subtitle">Revisa el historial diario y registra el cierre de facturado y financiado por Cashea.</p>
+          </div>
+          <div class="header-ctas">
+            <a class="btn btn-primary" href="https://merchants.cashea.app/daily-conciliation" target="_blank" rel="noopener">Abrir Cierre de caja ↗</a>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="cashea-card">
+            <div>
+              <h3>Historial</h3>
+              <p>Consulta cierres diarios previos (Órdenes del día, Facturado / Financiado) directamente en Cashea.</p>
+            </div>
+            <a class="btn btn-outline btn-sm" href="https://merchants.cashea.app/daily-conciliation" target="_blank" rel="noopener">Ver historial en Cashea ↗</a>
+          </div>
+          <div class="cashea-card">
+            <div>
+              <h3>Cierre de caja del día</h3>
+              <div class="mint-banner" style="margin-top:10px;">
+                Desde Cashea Merchants podrás seleccionar Sucursal, revisar Órdenes del día, Total facturado y Total financiado por Cashea antes de guardar.
+              </div>
+            </div>
+            <a class="btn btn-primary btn-sm" href="https://merchants.cashea.app/daily-conciliation" target="_blank" rel="noopener">Ir a Guardar cierre ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW: MOVIMIENTOS ===================== -->
+      <section class="view-section" id="view-movimientos">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Movimientos</h1>
+            <p class="page-subtitle">Contenido protegido con verificación de identidad por teléfono (2FA).</p>
+          </div>
+        </div>
+        <div class="cashea-card" style="max-width:520px;">
+          <div>
+            <h3>🔒 Tus movimientos están protegidos</h3>
+            <p>Cashea envía un código de verificación a tu teléfono para confirmar tu identidad antes de mostrar los movimientos financieros.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://merchants.cashea.app/movements" target="_blank" rel="noopener">Verificar y abrir en Cashea ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW: BENEFICIOS ===================== -->
+      <section class="view-section" id="view-beneficios">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Beneficios del Club</h1>
+            <p class="page-subtitle">Gestiona promociones y beneficios activos para clientes Cashea.</p>
+          </div>
+          <div class="header-ctas">
+            <a class="btn btn-primary" href="https://merchants.cashea.app/promotions" target="_blank" rel="noopener">Abrir Beneficios ↗</a>
+          </div>
+        </div>
+        <div class="cashea-card">
+          <div>
+            <h3>Promociones y campañas del Club Cashea</h3>
+            <p>Consulta las campañas disponibles o notificaciones activas en la sección Beneficios del Club de tu portal.</p>
+          </div>
+          <div>
+            <a class="btn btn-outline btn-sm" href="https://merchants.cashea.app/promotions" target="_blank" rel="noopener">Ir a /promotions en Cashea ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW: REPORTES ===================== -->
+      <section class="view-section" id="view-reportes">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Reportes</h1>
+            <p class="page-subtitle">Consulta compensaciones mensuales e histórico detallado de los últimos 6 meses.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="cashea-card">
+            <div>
+              <h3>Reporte mensual</h3>
+              <p>Revisa la compensación del periodo y cómo se calcula a partir de las cuotas, el servicio prestado, los errores y los ajustes.</p>
+            </div>
+            <div>
+              <a class="btn btn-primary btn-sm" href="https://merchants.cashea.app/reports-hub" target="_blank" rel="noopener">Consultar ↗</a>
+            </div>
+          </div>
+          <div class="cashea-card">
+            <div>
+              <h3>Detalle del periodo</h3>
+              <p>Revisa tus ventas, banco, cuentas por cobrar e incidencias, con un histórico de los últimos 6 meses.</p>
+            </div>
+            <div>
+              <a class="btn btn-primary btn-sm" href="https://merchants.cashea.app/reports-hub" target="_blank" rel="noopener">Consultar ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW: INVENTARIO ===================== -->
+      <section class="view-section" id="view-inventario">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Tu inventario</h1>
+            <p class="page-subtitle">Crea, busca y gestiona tus publicaciones en Tienda online.</p>
+          </div>
+          <div class="header-ctas">
+            <a class="btn btn-outline" href="https://merchants.cashea.app/inventory" target="_blank" rel="noopener">Cargar descuento ↗</a>
+            <a class="btn btn-outline" href="https://merchants.cashea.app/inventory" target="_blank" rel="noopener">Actualizar productos ↗</a>
+            <a class="btn btn-primary" href="https://merchants.cashea.app/inventory" target="_blank" rel="noopener">Cargar productos ↗</a>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="table-preview">
+            <thead>
+              <tr>
+                <th>Imagen</th><th>SKU</th><th>Categoría</th><th>Título de la publicación</th><th>Precio</th><th>Stock</th><th>Cuotas Hasta</th><th>Estado</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="9" style="text-align:center;padding:24px;">
+                  Gestiona tus publicaciones, precios, stock y estado (Activa / Pausada) directamente en el módulo de Inventario.<br /><br />
+                  <a class="btn btn-primary btn-sm" href="https://merchants.cashea.app/inventory" target="_blank" rel="noopener">Abrir Tu inventario en Cashea ↗</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW: ENTREGAS ===================== -->
+      <section class="view-section" id="view-entregas">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Tus entregas</h1>
+            <p class="page-subtitle">Consulta y despacha tus pedidos online (Descarga guías, confirma preparación o entrega).</p>
+          </div>
+          <div class="header-ctas">
+            <a class="btn btn-outline" href="https://merchants.cashea.app/entregas" target="_blank" rel="noopener">Con problemas ↗</a>
+            <a class="btn btn-primary" href="https://merchants.cashea.app/entregas" target="_blank" rel="noopener">Abrir Entregas ↗</a>
+          </div>
+        </div>
+
+        <div class="cashea-tabs">
+          <a class="cashea-tab active" href="https://merchants.cashea.app/entregas" target="_blank" rel="noopener">Por despachar</a>
+          <a class="cashea-tab" href="https://merchants.cashea.app/entregas" target="_blank" rel="noopener">En curso</a>
+          <a class="cashea-tab" href="https://merchants.cashea.app/entregas" target="_blank" rel="noopener">Finalizadas</a>
+        </div>
+
+        <div class="table-scroll">
+          <table class="table-preview">
+            <thead>
+              <tr>
+                <th>N° de orden</th><th>Tipo</th><th>Estado</th><th>Plazo de preparación</th><th>Descripción</th><th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="6" style="text-align:center;padding:24px;">
+                  Acciones disponibles en Cashea: <strong>Descargar guía</strong>, <strong>Confirmar preparación</strong> y <strong>Confirmar entrega</strong>.<br /><br />
+                  <a class="btn btn-primary btn-sm" href="https://merchants.cashea.app/entregas" target="_blank" rel="noopener">Gestionar entregas en Cashea ↗</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW: MI NEGOCIO ===================== -->
+      <section class="view-section" id="view-negocio">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Mi Negocio</h1>
+            <p class="page-subtitle">Configura todo lo que necesitas para operar sin problemas.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <a class="cashea-card" href="https://merchants.cashea.app/your-merchant/payment-methods" target="_blank" rel="noopener">
+            <div><h3>💳 Métodos de pago</h3><p>Configura cuentas y medios de recepción de pagos.</p></div>
+            <span style="font-size:12.5px;font-weight:700;color:var(--charcoal);">Abrir en Cashea ↗</span>
+          </a>
+          <a class="cashea-card" href="https://merchants.cashea.app/your-merchant/store-info" target="_blank" rel="noopener">
+            <div><h3>🏪 Datos de tu negocio</h3><p>Información fiscal, nombre comercial y contacto.</p></div>
+            <span style="font-size:12.5px;font-weight:700;color:var(--charcoal);">Abrir en Cashea ↗</span>
+          </a>
+          <a class="cashea-card" href="https://merchants.cashea.app/your-merchant/technical-docs" target="_blank" rel="noopener">
+            <div><h3>🔌 Integraciones</h3><p>Documentación técnica y credenciales para integraciones.</p></div>
+            <span style="font-size:12.5px;font-weight:700;color:var(--charcoal);">Abrir en Cashea ↗</span>
+          </a>
+          <a class="cashea-card" href="https://merchants.cashea.app/your-merchant/store-management" target="_blank" rel="noopener">
+            <div>
+              <h3>📍 Gestión de tiendas <span class="badge badge-nueva" style="margin-left:6px;">Nuevo</span></h3>
+              <p>Administra sucursales, horarios y puntos de retiro.</p>
+            </div>
+            <span style="font-size:12.5px;font-weight:700;color:var(--charcoal);">Abrir en Cashea ↗</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW: AYUDA ===================== -->
+      <section class="view-section" id="view-ayuda">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Ayuda</h1>
+            <p class="page-subtitle">Soporte oficial de Cashea Merchants y guía rápida de tu automatización.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="cashea-card">
+            <div>
+              <h3>Centro de Ayuda Cashea</h3>
+              <p>Consulta guías oficiales, preguntas frecuentes y soporte para comercios aliados.</p>
+            </div>
+            <a class="btn btn-primary btn-sm" href="https://merchants.cashea.app/help" target="_blank" rel="noopener">Abrir Ayuda oficial ↗</a>
+          </div>
+          <div class="cashea-card">
+            <div>
+              <h3>Soporte del Bot y Alertas Móviles</h3>
+              <p>El refresco automático está configurado cada 10 minutos (600 s). Las respuestas aprobadas se envían en segundos y solo se envían alertas por preguntas nuevas.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btnHelpSettings" type="button">⚙ Abrir Configuración</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW: TU CUENTA ===================== -->
+      <section class="view-section" id="view-cuenta">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Tu cuenta</h1>
+            <p class="page-subtitle">Información de la cuenta y accesos directos de seguridad.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="cashea-card">
+            <div>
+              <h3>Información de la cuenta</h3>
+              <p style="margin-top:8px;"><strong>Comercio activo:</strong> <span id="accountStoreDisplay">Sin detectar</span></p>
+              <p style="margin-top:4px;"><strong>Correo guardado:</strong> <span id="accountEmailDisplay">Sin configurar</span></p>
+              <p style="margin-top:4px;"><strong>Rol:</strong> Owner</p>
+            </div>
+            <div class="header-ctas">
+              <button class="btn btn-yellow btn-sm" id="btnSwitchAccountPage" type="button">🔄 Cambiar de cuenta / Cerrar sesión</button>
+              <button class="btn btn-primary btn-sm" id="btnAccountSettings" type="button">⚙ Bot y Notificaciones</button>
+            </div>
+          </div>
+          <div class="cashea-card">
+            <div>
+              <h3>Seguridad</h3>
+              <p>Cambia tu contraseña o administra tu sesión directamente en el portal oficial de Cashea Merchants.</p>
+            </div>
+            <a class="btn btn-outline btn-sm" href="https://merchants.cashea.app/account" target="_blank" rel="noopener">Cambiar contraseña en Cashea ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================== MODAL: VER PRODUCTO (FOTO + FICHA + RUTA CASHEA) ===================== -->
+  <div class="modal-backdrop" id="productModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+      <div class="modal-head">
+        <h2 id="productModalTitle">Ficha del producto</h2>
+        <button class="close-btn" id="closeProductBtn" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <div class="product-preview-img-wrap" id="prodImgWrap">
+        <img id="prodModalImg" alt="Imagen del producto" referrerpolicy="no-referrer" />
+      </div>
+      <h3 style="margin:0 0 6px;font-size:16px;font-weight:700;" id="prodModalName"></h3>
+      <div class="q-specs-row" id="prodModalSpecs" style="margin-bottom:10px;"></div>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 14px;white-space:pre-wrap;" id="prodModalDesc"></p>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="btnCopySku" type="button">Copiar SKU</button>
+        <a class="btn btn-primary" id="btnOpenProdCashea" href="https://merchants.cashea.app/inventory" target="_blank" rel="noopener">Abrir producto en Cashea ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: EDITOR DE RESPUESTAS RÁPIDAS ===================== -->
+  <div class="modal-backdrop" id="quickRepliesModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+      <div class="modal-head">
+        <h2 id="qrModalTitle">Editor de respuestas rápidas</h2>
+        <button class="close-btn" id="closeQrBtn" type="button" aria-label="Cerrar">×</button>
+      </div>
+
+      <form id="qrForm" class="settings-box">
+        <h3 id="qrFormHeading">Nueva respuesta rápida</h3>
+        <input type="hidden" id="qrEditId" value="" />
+        <div class="form-group">
+          <label class="form-label" for="qrTitleInput">Nombre corto (aparece en el menú)</label>
+          <input class="text-input" id="qrTitleInput" type="text" maxlength="80" placeholder="Ej: Envíos MRW, Disponible, Horario..." required />
+        </div>
+        <div class="form-group">
+          <div class="field-row">
+            <label class="form-label" for="qrTextInput" style="margin:0;">Texto de la respuesta</label>
+            <span id="qrCharCount">0/500</span>
+          </div>
+          <textarea class="reply-textarea" id="qrTextInput" maxlength="500" placeholder="Escribe la respuesta que quieres guardar..." required></textarea>
+        </div>
+        <div class="modal-footer" style="margin-top:8px;">
+          <button class="btn btn-outline btn-sm" id="btnCancelQrEdit" type="button" style="display:none;">Cancelar edición</button>
+          <button class="btn btn-primary btn-sm" id="btnSaveQr" type="submit">Guardar respuesta</button>
+        </div>
+      </form>
+
+      <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin:12px 0 8px;">Tus respuestas guardadas</div>
+      <div id="qrListContainer"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: REPORTAR PREGUNTA (EXACT CASHEA) ===================== -->
+  <div class="modal-backdrop" id="reportModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <div class="modal-head">
+        <h2 id="reportTitle">Reportar pregunta</h2>
+        <button class="close-btn" id="closeReportBtn" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <div class="settings-box">
+        <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;" id="reportProdTitle"></div>
+        <div style="font-size:13px;color:var(--muted);" id="reportQuestionPreview"></div>
+      </div>
+      <form id="reportForm">
+        <div class="form-group">
+          <label class="form-label" for="reportReason">Motivo</label>
+          <select class="select-input" id="reportReason" required>
+            <option value="">Selecciona un motivo...</option>
+            <option value="Datos de contacto / saltarse la app">Datos de contacto / saltarse la app</option>
+            <option value="Spam">Spam</option>
+            <option value="Lenguaje inapropiado">Lenguaje inapropiado</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="field-row">
+            <label class="form-label" for="reportDetail" style="margin:0;">Detalle (opcional)</label>
+            <span id="reportCharCount">0/500</span>
+          </div>
+          <textarea class="reply-textarea" id="reportDetail" maxlength="500" placeholder="Agrega contexto adicional si lo deseas..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" id="cancelReportBtn" type="button">Cancelar</button>
+          <button class="btn btn-danger" id="submitReportBtn" type="submit" disabled>Reportar y eliminar de pendientes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: CONFIGURACIÓN BOT Y ALERTAS ===================== -->
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Bot, Gemini y Alertas Móviles</h2>
+        <button class="close-btn" id="closeSettingsBtn" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <form id="settingsForm">
+        <div class="settings-box">
+          <h3>1. Alertas cuando llegue una pregunta nueva</h3>
+          <p class="settings-help">Solo se envía alerta para preguntas nuevas (las anteriores sin responder no disparan alertas).</p>
+          <div class="toggle-row">
+            <div>
+              <div style="font-weight:700;font-size:13px;">Alertas y sonido en este navegador</div>
+              <div style="font-size:11.5px;color:var(--muted);" id="browserNotifStatus">Desactivado</div>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btnEnableBrowserNotif" type="button">Activar</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfgNtfyTopic">Push móvil gratis con ntfy.sh (Android / iPhone)</label>
+            <div class="inline-row">
+              <input class="text-input" id="cfgNtfyTopic" type="text" placeholder="ej: cashea-preguntas-8492" />
+              <button class="btn btn-outline btn-sm" id="btnGenTopic" type="button">Generar</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfgTelegramToken">Telegram Bot Token (opcional)</label>
+            <input class="text-input" id="cfgTelegramToken" type="password" placeholder="123456789:AA..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfgTelegramChat">Telegram Chat ID (opcional)</label>
+            <input class="text-input" id="cfgTelegramChat" type="text" placeholder="ej: 987654321" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfgDashUrl">URL de este Dashboard (para abrir desde la alerta)</label>
+            <input class="text-input" id="cfgDashUrl" type="url" placeholder="http://192.168.0.105:8000" />
+          </div>
+        </div>
+
+        <div class="settings-box">
+          <h3>2. Google Gemini IA e intervalo</h3>
+          <div class="form-group">
+            <label class="form-label" for="cfgGeminiKey">GEMINI_API_KEY (modelo gemini-2.5-flash)</label>
+            <input class="text-input" id="cfgGeminiKey" type="password" placeholder="AIza..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfgInterval">Revisar Cashea cada (segundos · 600 = 10 min)</label>
+            <input class="text-input" id="cfgInterval" type="number" min="15" max="3600" value="600" />
+          </div>
+          <div class="inline-row">
+            <div class="form-group" style="flex:1;">
+              <label class="form-label" for="cfgHorarioInicio">Hora inicio (ej. 08:00)</label>
+              <input class="text-input" id="cfgHorarioInicio" type="time" value="08:00" />
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label class="form-label" for="cfgHorarioFin">Hora fin (00:00 = 12 am)</label>
+              <input class="text-input" id="cfgHorarioFin" type="time" value="00:00" />
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-box">
+          <h3>3. Cuenta de referencia</h3>
+          <div class="form-group">
+            <label class="form-label" for="cfgEmail">Correo de Cashea Merchants</label>
+            <input class="text-input" id="cfgEmail" type="email" autocomplete="username" placeholder="tu-correo@ejemplo.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfgPassword">Contraseña (opcional)</label>
+            <input class="text-input" id="cfgPassword" type="password" autocomplete="current-password" placeholder="Déjalo vacío para mantenerla" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-outline" id="btnTestNotif" type="button">Probar alerta</button>
+          <button class="btn btn-primary" id="btnSaveConfig" type="submit">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (() => {
+      const REFRESH_MS = 15000;
+
+      const ROUTE_META = {
+        inicio:      { title: "Inicio", url: "https://merchants.cashea.app/" },
+        ordenes:     { title: "Órdenes", url: "https://merchants.cashea.app/orders" },
+        cierre:      { title: "Cierre de caja", url: "https://merchants.cashea.app/daily-conciliation" },
+        movimientos: { title: "Movimientos", url: "https://merchants.cashea.app/movements" },
+        beneficios:  { title: "Beneficios del Club", url: "https://merchants.cashea.app/promotions" },
+        reportes:    { title: "Reportes", url: "https://merchants.cashea.app/reports-hub" },
+        inventario:  { title: "Tienda online / Inventario", url: "https://merchants.cashea.app/inventory" },
+        entregas:    { title: "Tienda online / Entregas", url: "https://merchants.cashea.app/entregas" },
+        preguntas:   { title: "Preguntas", url: "https://merchants.cashea.app/preguntas" },
+        ayuda:       { title: "Ayuda", url: "https://merchants.cashea.app/help" },
+        negocio:     { title: "Mi Negocio", url: "https://merchants.cashea.app/your-merchant" },
+        cuenta:      { title: "Tu cuenta", url: "https://merchants.cashea.app/account" },
+      };
+
+      const STATUS_LABELS = {
+        pendiente: "Pendiente",
+        lista_para_enviar: "Enviando a Cashea",
+        lista_para_reportar: "Reportando en Cashea",
+        respondida_manual: "Copiada manual",
+        publicada: "Publicada",
+        reportada: "Reportada",
+      };
+
+      const CATEGORY_LABELS = {
+        precio: "Precio",
+        stock: "Stock",
+        envio: "Envío",
+        cuotas: "Cuotas",
+        garantia: "Garantía",
+        otro: "Otro",
+      };
+
+      const BOT_TITLES = {
+        activo: "Conectado con Cashea Merchants",
+        revisando: "Revisando preguntas...",
+        iniciando: "Iniciando sincronización...",
+        en_pausa_horario: "En pausa por horario (8:00 am – 12:00 am)",
+        requiere_login: "Sesión pendiente en navegador",
+        requiere_verificacion: "Verificación humana requerida",
+        error: "Reintentando conexión",
+        detenido: "Bot pausado",
+      };
+
+      const state = {
+        view: "preguntas",
+        preguntas: [],
+        knownHashes: new Set(),
+        initialLoaded: false,
+        tab: "pendientes",
+        search: "",
+        category: "todas",
+        drafts: new Map(),
+        soundEnabled: localStorage.getItem("cashea_sound") === "1",
+        reportHash: null,
+        quickReplies: [],
+        toastTimer: null,
+      };
+
+      const el = {
+        sidebar: document.getElementById("sidebar"),
+        sidebarOverlay: document.getElementById("sidebarOverlay"),
+        openDrawerBtn: document.getElementById("openDrawerBtn"),
+        closeDrawerBtn: document.getElementById("closeDrawerBtn"),
+        tiendaToggle: document.getElementById("tiendaToggle"),
+        tiendaItems: document.getElementById("tiendaItems"),
+        tiendaChevron: document.getElementById("tiendaChevron"),
+        sidebarPreguntasCount: document.getElementById("sidebarPreguntasCount"),
+        breadcrumbCurrent: document.getElementById("breadcrumbCurrent"),
+        btnOpenRealCashea: document.getElementById("btnOpenRealCashea"),
+        connPill: document.getElementById("connPill"),
+        connText: document.getElementById("connText"),
+        connPillMobile: document.getElementById("connPillMobile"),
+        connTextMobile: document.getElementById("connTextMobile"),
+        lastSyncText: document.getElementById("lastSyncText"),
+        refreshBtn: document.getElementById("refreshBtn"),
+        botBanner: document.getElementById("botBanner"),
+        botBannerTitle: document.getElementById("botBannerTitle"),
+        botBannerMsg: document.getElementById("botBannerMsg"),
+        btnReopenLoginGate: document.getElementById("btnReopenLoginGate"),
+        btnBannerConfig: document.getElementById("btnBannerConfig"),
+        loginGate: document.getElementById("loginGate"),
+        loginGateStatus: document.getElementById("loginGateStatus"),
+        loginGateStatusText: document.getElementById("loginGateStatusText"),
+        btnOpenMiniCashea: document.getElementById("btnOpenMiniCashea"),
+        btnOpenPcBotLogin: document.getElementById("btnOpenPcBotLogin"),
+        btnEnterBotNow: document.getElementById("btnEnterBotNow"),
+        btnCheckNow: document.getElementById("btnCheckNow"),
+        tabPendientes: document.getElementById("tabPendientes"),
+        tabHistorial: document.getElementById("tabHistorial"),
+        countPendientes: document.getElementById("countPendientes"),
+        countHistorial: document.getElementById("countHistorial"),
+        kpiPendientes: document.getElementById("kpiPendientes"),
+        kpiRespondidas: document.getElementById("kpiRespondidas"),
+        kpiInterval: document.getElementById("kpiInterval"),
+        accountEmailDisplay: document.getElementById("accountEmailDisplay"),
+        searchInput: document.getElementById("searchInput"),
+        clearSearchBtn: document.getElementById("clearSearchBtn"),
+        cardsContainer: document.getElementById("cardsContainer"),
+        toast: document.getElementById("toast"),
+        // Quick replies modal
+        quickRepliesModal: document.getElementById("quickRepliesModal"),
+        closeQrBtn: document.getElementById("closeQrBtn"),
+        qrForm: document.getElementById("qrForm"),
+        qrFormHeading: document.getElementById("qrFormHeading"),
+        qrEditId: document.getElementById("qrEditId"),
+        qrTitleInput: document.getElementById("qrTitleInput"),
+        qrTextInput: document.getElementById("qrTextInput"),
+        qrCharCount: document.getElementById("qrCharCount"),
+        btnCancelQrEdit: document.getElementById("btnCancelQrEdit"),
+        btnSaveQr: document.getElementById("btnSaveQr"),
+        qrListContainer: document.getElementById("qrListContainer"),
+        // Product modal
+        productModal: document.getElementById("productModal"),
+        closeProductBtn: document.getElementById("closeProductBtn"),
+        prodImgWrap: document.getElementById("prodImgWrap"),
+        prodModalImg: document.getElementById("prodModalImg"),
+        prodModalName: document.getElementById("prodModalName"),
+        prodModalSpecs: document.getElementById("prodModalSpecs"),
+        prodModalDesc: document.getElementById("prodModalDesc"),
+        btnCopySku: document.getElementById("btnCopySku"),
+        btnOpenProdCashea: document.getElementById("btnOpenProdCashea"),
+        // Report modal
+        reportModal: document.getElementById("reportModal"),
+        closeReportBtn: document.getElementById("closeReportBtn"),
+        cancelReportBtn: document.getElementById("cancelReportBtn"),
+        reportForm: document.getElementById("reportForm"),
+        reportProdTitle: document.getElementById("reportProdTitle"),
+        reportQuestionPreview: document.getElementById("reportQuestionPreview"),
+        reportReason: document.getElementById("reportReason"),
+        reportDetail: document.getElementById("reportDetail"),
+        reportCharCount: document.getElementById("reportCharCount"),
+        submitReportBtn: document.getElementById("submitReportBtn"),
+        // Settings modal
+        settingsModal: document.getElementById("settingsModal"),
+        closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+        settingsForm: document.getElementById("settingsForm"),
+        cfgEmail: document.getElementById("cfgEmail"),
+        cfgPassword: document.getElementById("cfgPassword"),
+        cfgNtfyTopic: document.getElementById("cfgNtfyTopic"),
+        cfgTelegramToken: document.getElementById("cfgTelegramToken"),
+        cfgTelegramChat: document.getElementById("cfgTelegramChat"),
+        cfgDashUrl: document.getElementById("cfgDashUrl"),
+        cfgGeminiKey: document.getElementById("cfgGeminiKey"),
+        cfgInterval: document.getElementById("cfgInterval"),
+        cfgHorarioInicio: document.getElementById("cfgHorarioInicio"),
+        cfgHorarioFin: document.getElementById("cfgHorarioFin"),
+        btnGenTopic: document.getElementById("btnGenTopic"),
+        btnTestNotif: document.getElementById("btnTestNotif"),
+        btnSaveConfig: document.getElementById("btnSaveConfig"),
+        btnEnableBrowserNotif: document.getElementById("btnEnableBrowserNotif"),
+        browserNotifStatus: document.getElementById("browserNotifStatus"),
+      };
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => el.toast.classList.remove("show"), 3000);
+      }
+
+      function escapeHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function setConnection(status, text) {
+        for (const pill of [el.connPill, el.connPillMobile]) {
+          pill.classList.remove("online", "syncing", "offline");
+          pill.classList.add(status);
+        }
+        el.connText.textContent = text;
+        el.connTextMobile.textContent = status === "online" ? "Activo" : text;
+      }
+
+      function playChime() {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.14);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        } catch (_) {}
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      // Navigation & Mobile Drawer
+      function openDrawer() {
+        el.sidebar.classList.add("open");
+        el.sidebarOverlay.classList.add("open");
+        el.closeDrawerBtn.style.display = "grid";
+      }
+
+      function closeDrawer() {
+        el.sidebar.classList.remove("open");
+        el.sidebarOverlay.classList.remove("open");
+      }
+
+      function navigateTo(viewName) {
+        if (!ROUTE_META[viewName]) return;
+        state.view = viewName;
+        document.querySelectorAll(".view-section").forEach((sec) => {
+          sec.classList.toggle("active", sec.id === `view-${viewName}`);
+        });
+        document.querySelectorAll("[data-nav]").forEach((btn) => {
+          if (btn.classList.contains("nav-item") || btn.classList.contains("merchant-btn")) {
+            btn.classList.toggle("active", btn.dataset.nav === viewName);
+          }
+        });
+        el.breadcrumbCurrent.textContent = ROUTE_META[viewName].title;
+        el.btnOpenRealCashea.href = ROUTE_META[viewName].url;
+        closeDrawer();
+      }
+
+      document.addEventListener("click", (ev) => {
+        const navBtn = ev.target.closest("[data-nav]");
+        if (navBtn && navBtn.tagName === "BUTTON") {
+          navigateTo(navBtn.dataset.nav);
+        }
+      });
+
+      el.openDrawerBtn.addEventListener("click", openDrawer);
+      el.closeDrawerBtn.addEventListener("click", closeDrawer);
+      el.sidebarOverlay.addEventListener("click", closeDrawer);
+
+      el.tiendaToggle.addEventListener("click", () => {
+        const collapsed = el.tiendaItems.classList.toggle("collapsed");
+        el.tiendaToggle.setAttribute("aria-expanded", String(!collapsed));
+        el.tiendaChevron.textContent = collapsed ? "▾" : "▴";
+      });
+
+      // Questions helpers
+      function esPendiente(item) {
+        return ["pendiente", "lista_para_enviar", "lista_para_reportar"].includes(item.estado);
+      }
+
+      function esHistorial(item) {
+        return ["publicada", "respondida_manual", "reportada"].includes(item.estado);
+      }
+
+      function getDraftValue(item) {
+        if (state.drafts.has(item.hash)) return state.drafts.get(item.hash);
+        if (item.respuesta_manual && item.respuesta_manual.trim()) return item.respuesta_manual;
+        return "";
+      }
+
+      function getFilteredItems() {
+        const q = state.search.trim().toLowerCase();
+        return state.preguntas.filter((item) => {
+          const inTab = state.tab === "pendientes" ? esPendiente(item) : esHistorial(item);
+          if (!inTab) return false;
+          const cat = (item.categoria || "otro").toLowerCase();
+          if (state.category !== "todas" && cat !== state.category) return false;
+          if (!q) return true;
+          return [item.producto, item.sku, item.cliente, item.pregunta, item.categoria, item.borrador_ia, item.respuesta_manual]
+            .join(" ")
+            .toLowerCase()
+            .includes(q);
+        });
+      }
+
+      function updateCounters() {
+        const pCount = state.preguntas.filter(esPendiente).length;
+        const hCount = state.preguntas.filter(esHistorial).length;
+        el.countPendientes.textContent = String(pCount);
+        el.countHistorial.textContent = String(hCount);
+        el.kpiPendientes.textContent = String(pCount);
+        el.kpiRespondidas.textContent = String(hCount);
+        el.sidebarPreguntasCount.textContent = String(pCount);
+        el.sidebarPreguntasCount.classList.toggle("zero", pCount === 0);
+      }
+
+      function closeAllKebabMenus() {
+        document.querySelectorAll(".kebab-menu.open, .qr-menu.open").forEach((m) => m.classList.remove("open"));
+        document.querySelectorAll('.kebab-btn[aria-expanded="true"], .qr-trigger[aria-expanded="true"]').forEach((b) =>
+          b.setAttribute("aria-expanded", "false")
+        );
+      }
+
+      document.addEventListener("click", (ev) => {
+        if (!ev.target.closest(".kebab-wrap") && !ev.target.closest(".qr-wrap")) {
+          closeAllKebabMenus();
+        }
+      });
+
+      // Editor y menú de respuestas rápidas
+      function renderQrMenuItemsHtml() {
+        const list = state.quickReplies || [];
+        const itemsHtml = list.length
+          ? list
+              .map(
+                (qr, idx) => `
+                  <button class="qr-option" type="button" data-qr-index="${idx}">
+                    <div class="qr-option-title">${escapeHtml(qr.titulo)}</div>
+                    <div class="qr-option-preview">${escapeHtml(qr.texto)}</div>
+                  </button>`
+              )
+              .join("")
+          : `<div style="padding:10px;font-size:12px;color:var(--muted);text-align:center;">Aún no tienes respuestas guardadas.</div>`;
+        return `${itemsHtml}<div class="kebab-sep"></div><button class="kebab-item" type="button" data-action="edit-quick-replies" style="font-size:12.5px;padding:8px 10px;">✎ Editar respuestas rápidas</button>`;
+      }
+
+      function resetQrForm() {
+        el.qrEditId.value = "";
+        el.qrFormHeading.textContent = "Nueva respuesta rápida";
+        el.qrTitleInput.value = "";
+        el.qrTextInput.value = "";
+        el.qrCharCount.textContent = "0/500";
+        el.btnCancelQrEdit.style.display = "none";
+        el.btnSaveQr.textContent = "Guardar respuesta";
+      }
+
+      function renderQrEditorList() {
+        const list = state.quickReplies || [];
+        if (!list.length) {
+          el.qrListContainer.innerHTML = `<div class="empty-state" style="padding:18px;font-size:13px;">No tienes respuestas rápidas guardadas todavía. Crea la primera arriba.</div>`;
+          return;
+        }
+        el.qrListContainer.innerHTML = "";
+        for (const qr of list) {
+          const row = document.createElement("div");
+          row.className = "qr-edit-row";
+          row.innerHTML = `
+            <div class="qr-edit-row-body">
+              <div class="qr-edit-row-title">${escapeHtml(qr.titulo)}</div>
+              <div class="qr-edit-row-text">${escapeHtml(qr.texto)}</div>
+            </div>
+            <div class="qr-edit-row-actions">
+              <button class="btn btn-outline btn-sm" type="button" data-qr-edit="${escapeHtml(qr.id)}">Editar</button>
+              <button class="btn btn-danger-outline btn-sm" type="button" data-qr-del="${escapeHtml(qr.id)}">Borrar</button>
+            </div>
+          `;
+          row.querySelector("[data-qr-edit]").addEventListener("click", () => {
+            el.qrEditId.value = qr.id;
+            el.qrFormHeading.textContent = "Editando respuesta rápida";
+            el.qrTitleInput.value = qr.titulo;
+            el.qrTextInput.value = qr.texto;
+            el.qrCharCount.textContent = `${qr.texto.length}/500`;
+            el.btnCancelQrEdit.style.display = "inline-flex";
+            el.btnSaveQr.textContent = "Actualizar respuesta";
+            el.qrTitleInput.focus();
+          });
+          row.querySelector("[data-qr-del]").addEventListener("click", async () => {
+            const next = state.quickReplies.filter((x) => x.id !== qr.id);
+            await persistQuickReplies(next, "Respuesta rápida eliminada");
+          });
+          el.qrListContainer.appendChild(row);
+        }
+      }
+
+      async function persistQuickReplies(nextList, successMsg) {
+        try {
+          const resp = await fetch("/api/respuestas_rapidas", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(nextList),
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          state.quickReplies = Array.isArray(data.respuestas_rapidas) ? data.respuestas_rapidas : nextList;
+          renderQrEditorList();
+          renderQuestions(true);
+          showToast(successMsg);
+        } catch (err) {
+          showToast("Error guardando respuestas rápidas: " + err.message);
+        }
+      }
+
+      async function loadQuickReplies() {
+        try {
+          const resp = await fetch("/api/respuestas_rapidas", { cache: "no-store" });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (Array.isArray(data)) state.quickReplies = data;
+          }
+        } catch (_) {}
+      }
+
+      async function openQuickRepliesModal() {
+        closeAllKebabMenus();
+        await loadQuickReplies();
+        resetQrForm();
+        renderQrEditorList();
+        el.quickRepliesModal.classList.add("open");
+        el.quickRepliesModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeQuickRepliesModal() {
+        el.quickRepliesModal.classList.remove("open");
+        el.quickRepliesModal.setAttribute("aria-hidden", "true");
+      }
+
+      document.getElementById("btnOpenQuickRepliesTop").addEventListener("click", openQuickRepliesModal);
+      el.closeQrBtn.addEventListener("click", closeQuickRepliesModal);
+      el.quickRepliesModal.addEventListener("click", (ev) => { if (ev.target === el.quickRepliesModal) closeQuickRepliesModal(); });
+      el.btnCancelQrEdit.addEventListener("click", resetQrForm);
+      el.qrTextInput.addEventListener("input", () => {
+        el.qrCharCount.textContent = `${el.qrTextInput.value.length}/500`;
+      });
+
+      el.qrForm.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const titulo = el.qrTitleInput.value.trim();
+        const texto = el.qrTextInput.value.trim();
+        if (!titulo || !texto) return;
+
+        const editId = el.qrEditId.value.trim();
+        let next = [...(state.quickReplies || [])];
+        if (editId) {
+          next = next.map((x) => (x.id === editId ? { ...x, titulo, texto } : x));
+        } else {
+          next.unshift({ id: `qr-${Date.now()}`, titulo, texto });
+        }
+        await persistQuickReplies(next, editId ? "Respuesta rápida actualizada" : "Respuesta rápida guardada");
+        resetQrForm();
+      });
+
+      function getProxiedImageUrl(rawUrl) {
+        if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) return "";
+        return `/api/imagen_proxy?url=${encodeURIComponent(rawUrl)}`;
+      }
+
+      function renderProductThumbHtml(item) {
+        const initials = (item.producto || "P").trim().slice(0, 2).toUpperCase();
+        const proxied = getProxiedImageUrl(item.imagen_url);
+        if (proxied) {
+          return `<button class="q-thumb" type="button" data-action="ver-producto" title="Toca para ver la foto en grande">
+            <img src="${escapeHtml(proxied)}" alt="${escapeHtml(item.producto || "Producto")}" loading="lazy" onerror="this.parentElement.textContent='${escapeHtml(initials)}'" />
+          </button>`;
+        }
+        return `<button class="q-thumb" type="button" data-action="ver-producto" title="Ver ficha del producto">${escapeHtml(initials)}</button>`;
+      }
+
+      function renderSpecsHtml(item) {
+        const pills = [];
+        if (item.producto_precio) pills.push(`<span class="spec-pill">💲 ${escapeHtml(item.producto_precio)}</span>`);
+        if (item.producto_stock) pills.push(`<span class="spec-pill">📦 ${escapeHtml(item.producto_stock)}</span>`);
+        if (item.producto_cuotas) pills.push(`<span class="spec-pill">💳 ${escapeHtml(item.producto_cuotas)}</span>`);
+        return pills.length ? `<div class="q-specs-row">${pills.join("")}</div>` : "";
+      }
+
+      function openProductModal(item) {
+        closeAllKebabMenus();
+        el.prodModalName.textContent = item.producto || "Producto Cashea";
+        const proxied = getProxiedImageUrl(item.imagen_url);
+        if (proxied) {
+          el.prodModalImg.src = proxied;
+          el.prodImgWrap.style.display = "flex";
+        } else {
+          el.prodImgWrap.style.display = "none";
+        }
+
+        const specParts = [];
+        if (item.sku) specParts.push(`<span class="spec-pill">SKU: ${escapeHtml(item.sku)}</span>`);
+        if (item.producto_precio) specParts.push(`<span class="spec-pill">💲 ${escapeHtml(item.producto_precio)}</span>`);
+        if (item.producto_stock) specParts.push(`<span class="spec-pill">📦 ${escapeHtml(item.producto_stock)}</span>`);
+        if (item.producto_cuotas) specParts.push(`<span class="spec-pill">💳 ${escapeHtml(item.producto_cuotas)}</span>`);
+        el.prodModalSpecs.innerHTML = specParts.join("");
+
+        el.prodModalDesc.textContent =
+          item.producto_descripcion ||
+          "Abre el producto en Cashea Merchants para consultar descripción completa, fotos adicionales, stock y configuración comercial.";
+
+        const targetUrl = item.producto_url && /^https?:\/\//i.test(item.producto_url)
+          ? item.producto_url
+          : "https://merchants.cashea.app/inventory";
+        el.btnOpenProdCashea.href = targetUrl;
+        el.btnOpenProdCashea.textContent = item.producto_url ? "Abrir ficha exacta en Cashea ↗" : "Buscar en Inventario Cashea ↗";
+
+        el.btnCopySku.style.display = item.sku ? "inline-flex" : "none";
+        el.btnCopySku.onclick = async () => {
+          if (item.sku && (await copyText(item.sku))) {
+            showToast(`SKU ${item.sku} copiado`);
+          }
+        };
+
+        el.productModal.classList.add("open");
+        el.productModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeProductModal() {
+        el.productModal.classList.remove("open");
+        el.productModal.setAttribute("aria-hidden", "true");
+      }
+
+      el.closeProductBtn.addEventListener("click", closeProductModal);
+      el.productModal.addEventListener("click", (ev) => { if (ev.target === el.productModal) closeProductModal(); });
+
+      function buildPendingCard(item) {
+        const cat = (item.categoria || "otro").toLowerCase();
+        const status = item.estado || "pendiente";
+        const draftValue = getDraftValue(item);
+
+        const card = document.createElement("article");
+        card.className = "q-card" + (status === "lista_para_enviar" ? " queued" : status === "lista_para_reportar" ? " reporting" : "");
+        card.dataset.hash = item.hash;
+
+        card.innerHTML = `
+          <div class="q-head">
+            <div class="badges-wrap">
+              ${item.es_nueva ? `<span class="badge badge-nueva">Nueva</span>` : ""}
+              <span class="badge cat-${escapeHtml(cat)}">${escapeHtml(CATEGORY_LABELS[cat] || "Otro")}</span>
+              <span class="badge st-${escapeHtml(status)}" data-role="status-badge">${escapeHtml(STATUS_LABELS[status] || status)}</span>
+            </div>
+            <div class="q-head-right">
+              <span class="q-date">🕒 ${escapeHtml(item.fecha || "Reciente")}</span>
+              <div class="kebab-wrap">
+                <button class="kebab-btn" type="button" aria-label="Acciones de la pregunta" aria-expanded="false" data-action="kebab">⋮</button>
+                <div class="kebab-menu" role="menu">
+                  <button class="kebab-item" type="button" role="menuitem" data-action="menu-responder">💬 Responder</button>
+                  <button class="kebab-item destructive" type="button" role="menuitem" data-action="reportar">⚠ Reportar</button>
+                  <div class="kebab-sep"></div>
+                  <button class="kebab-item" type="button" role="menuitem" data-action="ver-producto">👁 Ver producto</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="q-product-row">
+            ${renderProductThumbHtml(item)}
+            <div style="min-width:0;flex:1;">
+              <h2 class="q-product-title">${escapeHtml(item.producto || "Producto Cashea")}</h2>
+              <div class="q-product-meta">
+                ${item.sku ? `<span>SKU: ${escapeHtml(item.sku)}</span>` : ""}
+                ${item.cliente ? `<span>Cliente: ${escapeHtml(item.cliente)}</span>` : ""}
+              </div>
+              ${renderSpecsHtml(item)}
+            </div>
+          </div>
+
+          <div class="q-bubble">${escapeHtml(item.pregunta || "")}</div>
+
+          <div class="field-row">
+            <span>Respuesta para el comprador</span>
+            <div style="display:inline-flex;align-items:center;gap:8px;">
+              <div class="qr-wrap">
+                <button class="qr-trigger" type="button" aria-expanded="false" data-action="qr-toggle">⚡ Rápidas ▾</button>
+                <div class="qr-menu" role="menu">${renderQrMenuItemsHtml()}</div>
+              </div>
+              <span data-role="char-count">${draftValue.length}/500</span>
+            </div>
+          </div>
+          <textarea class="reply-textarea" maxlength="500" data-hash="${escapeHtml(item.hash)}" placeholder="Escribe tu respuesta..."></textarea>
+          <p class="helper-note">Responde con claridad y evita compartir datos de contacto.</p>
+
+          <div class="q-actions">
+            <button class="btn btn-primary" type="button" data-action="enviar">
+              Responder
+            </button>
+            <button class="btn btn-outline btn-sm" type="button" data-action="ver-producto">👁 Ver producto</button>
+          </div>
+        `;
+
+        const ta = card.querySelector("textarea");
+        const cc = card.querySelector('[data-role="char-count"]');
+        ta.value = draftValue;
+        ta.addEventListener("input", () => {
+          state.drafts.set(item.hash, ta.value);
+          cc.textContent = `${ta.value.length}/500`;
+        });
+
+        const kebabBtn = card.querySelector('[data-action="kebab"]');
+        const kebabMenu = card.querySelector(".kebab-menu");
+        kebabBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const wasOpen = kebabMenu.classList.contains("open");
+          closeAllKebabMenus();
+          if (!wasOpen) {
+            kebabMenu.classList.add("open");
+            kebabBtn.setAttribute("aria-expanded", "true");
+          }
+        });
+
+        const qrTrigger = card.querySelector('[data-action="qr-toggle"]');
+        const qrMenu = card.querySelector(".qr-menu");
+        qrTrigger.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const wasOpen = qrMenu.classList.contains("open");
+          closeAllKebabMenus();
+          if (!wasOpen) {
+            qrMenu.innerHTML = renderQrMenuItemsHtml();
+            qrMenu.classList.add("open");
+            qrTrigger.setAttribute("aria-expanded", "true");
+          }
+        });
+        qrMenu.addEventListener("click", (ev) => {
+          const editBtn = ev.target.closest('[data-action="edit-quick-replies"]');
+          if (editBtn) {
+            openQuickRepliesModal();
+            return;
+          }
+          const opt = ev.target.closest("[data-qr-index]");
+          if (!opt) return;
+          const idx = Number(opt.dataset.qrIndex);
+          const chosen = state.quickReplies[idx];
+          if (chosen) {
+            ta.value = chosen.texto;
+            state.drafts.set(item.hash, ta.value);
+            cc.textContent = `${ta.value.length}/500`;
+            closeAllKebabMenus();
+            ta.focus();
+            showToast(`Plantilla "${chosen.titulo}" aplicada`);
+          }
+        });
+
+        card.querySelector('[data-action="menu-responder"]').addEventListener("click", () => {
+          closeAllKebabMenus();
+          ta.focus();
+          ta.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+
+        card.querySelector('[data-action="enviar"]').addEventListener("click", (ev) =>
+          handleResponder(item.hash, ta, true, ev.currentTarget)
+        );
+        card.querySelectorAll('[data-action="reportar"]').forEach((btn) =>
+          btn.addEventListener("click", () => { closeAllKebabMenus(); openReportModal(item); })
+        );
+        card.querySelectorAll('[data-action="ver-producto"]').forEach((btn) =>
+          btn.addEventListener("click", () => openProductModal(item))
+        );
+
+        return card;
+      }
+
+      function buildHistoryCard(item) {
+        const cat = (item.categoria || "otro").toLowerCase();
+        const status = item.estado || "publicada";
+        const respuestaFinal = item.estado === "reportada"
+          ? `Reportada · Motivo: ${item.reporte_motivo || "N/A"}${item.reporte_detalle ? " — " + item.reporte_detalle : ""}`
+          : (item.respuesta_manual || item.borrador_ia || "");
+
+        const card = document.createElement("article");
+        card.className = "q-card";
+        card.dataset.hash = item.hash;
+        card.innerHTML = `
+          <div class="q-head">
+            <div class="badges-wrap">
+              <span class="badge cat-${escapeHtml(cat)}">${escapeHtml(CATEGORY_LABELS[cat] || "Otro")}</span>
+              <span class="badge st-${escapeHtml(status)}">${escapeHtml(STATUS_LABELS[status] || status)}</span>
+            </div>
+            <div class="q-head-right">
+              <span class="q-date">🕒 ${escapeHtml(item.fecha || "")}</span>
+              <div class="kebab-wrap">
+                <button class="kebab-btn" type="button" aria-label="Acciones" aria-expanded="false" data-action="kebab">⋮</button>
+                <div class="kebab-menu" role="menu">
+                  <button class="kebab-item" type="button" role="menuitem" data-action="ver-producto">👁 Ver producto</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="q-product-row">
+            ${renderProductThumbHtml(item)}
+            <div style="min-width:0;flex:1;">
+              <h2 class="q-product-title">${escapeHtml(item.producto || "Producto Cashea")}</h2>
+              <div class="q-product-meta">
+                ${item.sku ? `<span>SKU: ${escapeHtml(item.sku)}</span>` : ""}
+                ${item.cliente ? `<span>Cliente: ${escapeHtml(item.cliente)}</span>` : ""}
+              </div>
+              ${renderSpecsHtml(item)}
+            </div>
+          </div>
+          <div class="q-bubble">${escapeHtml(item.pregunta || "")}</div>
+          <div class="q-reply-box">
+            <div>${escapeHtml(respuestaFinal)}</div>
+            ${item.respuesta_fecha ? `<div style="margin-top:6px;font-size:11.5px;color:#4b5563;font-weight:600;">${escapeHtml(item.respuesta_fecha)}</div>` : ""}
+          </div>
+          <div class="q-actions" style="justify-content:flex-end;">
+            <button class="btn btn-outline btn-sm" type="button" data-action="ver-producto">👁 Ver producto</button>
+          </div>
+        `;
+
+        const kebabBtn = card.querySelector('[data-action="kebab"]');
+        const kebabMenu = card.querySelector(".kebab-menu");
+        kebabBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const wasOpen = kebabMenu.classList.contains("open");
+          closeAllKebabMenus();
+          if (!wasOpen) {
+            kebabMenu.classList.add("open");
+            kebabBtn.setAttribute("aria-expanded", "true");
+          }
+        });
+
+        card.querySelectorAll('[data-action="ver-producto"]').forEach((btn) =>
+          btn.addEventListener("click", () => openProductModal(item))
+        );
+
+        return card;
+      }
+
+      function renderQuestions(preserveFocus = false) {
+        updateCounters();
+        const items = getFilteredItems();
+
+        const activeEl = document.activeElement;
+        const activeHash =
+          preserveFocus && activeEl && activeEl.tagName === "TEXTAREA" && activeEl.dataset.hash
+            ? activeEl.dataset.hash
+            : null;
+
+        if (activeHash) {
+          const card = el.cardsContainer.querySelector(`article.q-card[data-hash="${CSS.escape(activeHash)}"]`);
+          if (card && items.some((i) => i.hash === activeHash)) {
+            const curr = items.find((i) => i.hash === activeHash);
+            const badge = card.querySelector('[data-role="status-badge"]');
+            if (badge && curr) {
+              badge.className = `badge st-${curr.estado || "pendiente"}`;
+              badge.textContent = STATUS_LABELS[curr.estado] || curr.estado;
+            }
+            return;
+          }
+        }
+
+        el.cardsContainer.innerHTML = "";
+        if (!items.length) {
+          el.cardsContainer.innerHTML =
+            state.tab === "pendientes"
+              ? `<div class="empty-state">
+                   <div style="font-size:32px;margin-bottom:8px;">✓</div>
+                   <h3 style="margin:0 0 4px;color:var(--ink);">No hay preguntas pendientes</h3>
+                   <p style="margin:0;">Cashea se revisa automáticamente cada 10 minutos y te alertará solo cuando llegue una pregunta nueva.</p>
+                 </div>`
+              : `<div class="empty-state">
+                   <div style="font-size:32px;margin-bottom:8px;">🗂️</div>
+                   <h3 style="margin:0 0 4px;color:var(--ink);">Sin preguntas en Respondidas</h3>
+                   <p style="margin:0;">Aquí aparecerán las preguntas publicadas, copiadas o reportadas.</p>
+                 </div>`;
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (const item of items) {
+          frag.appendChild(state.tab === "pendientes" ? buildPendingCard(item) : buildHistoryCard(item));
+        }
+        el.cardsContainer.appendChild(frag);
+      }
+
+      async function handleResponder(hash, textarea, autoPublicar, button) {
+        const respuesta = textarea.value.trim();
+        if (!respuesta) {
+          showToast("Escribe una respuesta antes de continuar");
+          textarea.focus();
+          return;
+        }
+        const orig = button.textContent;
+        button.disabled = true;
+        try {
+          if (!autoPublicar) {
+            if (await copyText(respuesta)) {
+              button.classList.add("copied");
+              button.textContent = "¡Copiado!";
+            }
+          } else {
+            button.textContent = "Enviando...";
+          }
+          const resp = await fetch("/api/responder", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ hash, respuesta, auto_publicar: autoPublicar }),
+          });
+          if (!resp.ok) {
+            const err = await resp.json().catch(() => ({}));
+            throw new Error(err.detail || `Error HTTP ${resp.status}`);
+          }
+          const data = await resp.json();
+          state.drafts.delete(hash);
+          if (data.pregunta) {
+            const idx = state.preguntas.findIndex((p) => p.hash === hash);
+            if (idx !== -1) state.preguntas[idx] = data.pregunta;
+          }
+          if (autoPublicar) {
+            showToast("Enviada a Cashea · Se publicará en segundos");
+            renderQuestions(false);
+          } else {
+            showToast("Copiada al portapapeles y guardada en Respondidas");
+            setTimeout(() => renderQuestions(false), 700);
+          }
+        } catch (err) {
+          showToast("Error: " + (err.message || "No se pudo guardar"));
+          button.disabled = false;
+          button.textContent = orig;
+        }
+      }
+
+      // Reportar Modal
+      function openReportModal(item) {
+        state.reportHash = item.hash;
+        el.reportProdTitle.textContent = item.producto || "Producto Cashea";
+        el.reportQuestionPreview.textContent = `"${item.pregunta || ""}"`;
+        el.reportReason.value = "";
+        el.reportDetail.value = "";
+        el.reportCharCount.textContent = "0/500";
+        el.submitReportBtn.disabled = true;
+        el.reportModal.classList.add("open");
+        el.reportModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeReportModal() {
+        el.reportModal.classList.remove("open");
+        el.reportModal.setAttribute("aria-hidden", "true");
+        state.reportHash = null;
+      }
+
+      el.closeReportBtn.addEventListener("click", closeReportModal);
+      el.cancelReportBtn.addEventListener("click", closeReportModal);
+      el.reportModal.addEventListener("click", (ev) => { if (ev.target === el.reportModal) closeReportModal(); });
+      el.reportReason.addEventListener("change", () => {
+        el.submitReportBtn.disabled = !el.reportReason.value;
+      });
+      el.reportDetail.addEventListener("input", () => {
+        el.reportCharCount.textContent = `${el.reportDetail.value.length}/500`;
+      });
+
+      el.reportForm.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        if (!state.reportHash || !el.reportReason.value) return;
+        el.submitReportBtn.disabled = true;
+        el.submitReportBtn.textContent = "Enviando reporte...";
+        try {
+          const resp = await fetch("/api/reportar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              hash: state.reportHash,
+              motivo: el.reportReason.value,
+              detalle: el.reportDetail.value.trim(),
+            }),
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          if (data.pregunta) {
+            const idx = state.preguntas.findIndex((p) => p.hash === state.reportHash);
+            if (idx !== -1) state.preguntas[idx] = data.pregunta;
+          }
+          showToast("Reporte en cola · Se ejecutará en Cashea en segundos");
+          closeReportModal();
+          renderQuestions(false);
+        } catch (err) {
+          showToast("Error al reportar: " + err.message);
+        } finally {
+          el.submitReportBtn.textContent = "Reportar y eliminar de pendientes";
+          el.submitReportBtn.disabled = !el.reportReason.value;
+        }
+      });
+
+      // Settings Modal
+      function updateBrowserNotifUI() {
+        if (!("Notification" in window)) {
+          el.browserNotifStatus.textContent = state.soundEnabled ? "Solo sonido activo" : "Solo sonido disponible";
+          el.btnEnableBrowserNotif.textContent = state.soundEnabled ? "Desactivar" : "Activar sonido";
+          return;
+        }
+        const perm = Notification.permission;
+        if (perm === "granted" && state.soundEnabled) {
+          el.browserNotifStatus.textContent = "Activo (notificación + sonido)";
+          el.btnEnableBrowserNotif.textContent = "Desactivar";
+        } else if (perm === "denied") {
+          el.browserNotifStatus.textContent = "Bloqueado en navegador (usa ntfy.sh abajo)";
+          el.btnEnableBrowserNotif.textContent = state.soundEnabled ? "Quitar sonido" : "Usar sonido";
+        } else {
+          el.browserNotifStatus.textContent = "Desactivado";
+          el.btnEnableBrowserNotif.textContent = "Activar";
+        }
+      }
+
+      async function openSettingsModal() {
+        closeDrawer();
+        el.settingsModal.classList.add("open");
+        el.settingsModal.setAttribute("aria-hidden", "false");
+        updateBrowserNotifUI();
+        try {
+          const resp = await fetch("/api/config", { cache: "no-store" });
+          if (resp.ok) {
+            const cfg = await resp.json();
+            el.cfgEmail.value = cfg.cashea_email || "";
+            el.cfgPassword.value = "";
+            el.cfgPassword.placeholder = cfg.tiene_password ? "Contraseña guardada (déjalo vacío para mantenerla)" : "Ingresa tu contraseña";
+            el.cfgNtfyTopic.value = cfg.ntfy_topic || "";
+            el.cfgTelegramToken.value = "";
+            el.cfgTelegramToken.placeholder = cfg.tiene_telegram_token ? "Token guardado (déjalo vacío para mantenerlo)" : "123456789:AA...";
+            el.cfgTelegramChat.value = cfg.telegram_chat_id || "";
+            el.cfgDashUrl.value = cfg.dashboard_url || window.location.origin;
+            el.cfgGeminiKey.value = "";
+            el.cfgGeminiKey.placeholder = cfg.tiene_gemini_key ? "API Key guardada (déjalo vacío para mantenerla)" : "AIza...";
+            el.cfgInterval.value = cfg.intervalo_segundos || 600;
+            el.cfgHorarioInicio.value = cfg.horario_inicio || "08:00";
+            el.cfgHorarioFin.value = cfg.horario_fin || "00:00";
+            el.accountEmailDisplay.textContent = cfg.cashea_email || "Sin configurar";
+            el.kpiInterval.textContent = `${Math.round((cfg.intervalo_segundos || 600) / 60)} min (${cfg.horario_inicio || "08:00"}–${cfg.horario_fin || "00:00"})`;
+          }
+        } catch (_) {}
+      }
+
+      function closeSettingsModal() {
+        el.settingsModal.classList.remove("open");
+        el.settingsModal.setAttribute("aria-hidden", "true");
+      }
+
+      for (const id of ["settingsBtnMobile", "settingsBtnSidebar", "settingsBtnDesktop", "btnBannerConfig", "btnHomeSettings", "btnHelpSettings", "btnAccountSettings"]) {
+        const node = document.getElementById(id);
+        if (node) node.addEventListener("click", openSettingsModal);
+      }
+
+      el.closeSettingsBtn.addEventListener("click", closeSettingsModal);
+      el.settingsModal.addEventListener("click", (ev) => { if (ev.target === el.settingsModal) closeSettingsModal(); });
+
+      el.btnGenTopic.addEventListener("click", () => {
+        el.cfgNtfyTopic.value = `cashea-preguntas-${Math.random().toString(36).slice(2, 8)}`;
+        showToast("Tema generado · Suscríbete a este nombre en la app ntfy");
+      });
+
+      el.btnEnableBrowserNotif.addEventListener("click", async () => {
+        if (state.soundEnabled) {
+          state.soundEnabled = false;
+          localStorage.setItem("cashea_sound", "0");
+          updateBrowserNotifUI();
+          showToast("Alertas del navegador desactivadas");
+          return;
+        }
+        if ("Notification" in window && Notification.permission === "default") {
+          try { await Notification.requestPermission(); } catch (_) {}
+        }
+        state.soundEnabled = true;
+        localStorage.setItem("cashea_sound", "1");
+        playChime();
+        updateBrowserNotifUI();
+        showToast("Alertas y sonido activados");
+      });
+
+      el.settingsForm.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        el.btnSaveConfig.disabled = true;
+        el.btnSaveConfig.textContent = "Guardando...";
+        const payload = {
+          cashea_email: el.cfgEmail.value.trim(),
+          intervalo_segundos: parseInt(el.cfgInterval.value || "600", 10) || 600,
+          horario_inicio: el.cfgHorarioInicio.value || "08:00",
+          horario_fin: el.cfgHorarioFin.value || "00:00",
+          ntfy_topic: el.cfgNtfyTopic.value.trim(),
+          telegram_chat_id: el.cfgTelegramChat.value.trim(),
+          dashboard_url: el.cfgDashUrl.value.trim(),
+        };
+        if (el.cfgPassword.value) payload.cashea_password = el.cfgPassword.value;
+        if (el.cfgGeminiKey.value.trim()) payload.gemini_api_key = el.cfgGeminiKey.value.trim();
+        if (el.cfgTelegramToken.value.trim()) payload.telegram_bot_token = el.cfgTelegramToken.value.trim();
+
+        try {
+          const resp = await fetch("/api/config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          el.kpiInterval.textContent = `${Math.round(payload.intervalo_segundos / 60)} min (${payload.horario_inicio}–${payload.horario_fin})`;
+          el.accountEmailDisplay.textContent = payload.cashea_email || "Sin configurar";
+          showToast("Configuración guardada");
+          closeSettingsModal();
+          setTimeout(() => fetchAll(false), 1000);
+        } catch (err) {
+          showToast("Error: " + err.message);
+        } finally {
+          el.btnSaveConfig.disabled = false;
+          el.btnSaveConfig.textContent = "Guardar cambios";
+        }
+      });
+
+      el.btnTestNotif.addEventListener("click", async () => {
+        el.btnTestNotif.disabled = true;
+        el.btnTestNotif.textContent = "Enviando...";
+        try {
+          const pre = {
+            ntfy_topic: el.cfgNtfyTopic.value.trim(),
+            telegram_chat_id: el.cfgTelegramChat.value.trim(),
+            dashboard_url: el.cfgDashUrl.value.trim(),
+          };
+          if (el.cfgTelegramToken.value.trim()) pre.telegram_bot_token = el.cfgTelegramToken.value.trim();
+          await fetch("/api/config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(pre),
+          });
+          const resp = await fetch("/api/notificaciones/probar", { method: "POST" });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) throw new Error(data.detail || `HTTP ${resp.status}`);
+          playChime();
+          showToast("¡Alerta de prueba enviada! Revisa tu móvil");
+        } catch (err) {
+          showToast(err.message || "No se pudo enviar la prueba");
+        } finally {
+          el.btnTestNotif.disabled = false;
+          el.btnTestNotif.textContent = "Probar alerta";
+        }
+      });
+
+      // Mini Pantalla Inicial de Login Cashea
+      let miniPopupRef = null;
+      let loginWatchTimer = null;
+
+      function openLoginGate() {
+        el.loginGate.classList.add("open");
+        el.loginGateStatus.classList.remove("ok");
+        el.loginGateStatusText.textContent = "Esperando inicio de sesión...";
+        startLoginWatcher();
+      }
+
+      function closeLoginGate(remember = true) {
+        el.loginGate.classList.remove("open");
+        if (remember) sessionStorage.setItem("cashea_gate_dismissed", "1");
+        if (loginWatchTimer) {
+          clearInterval(loginWatchTimer);
+          loginWatchTimer = null;
+        }
+      }
+
+      function startLoginWatcher() {
+        if (loginWatchTimer) clearInterval(loginWatchTimer);
+        loginWatchTimer = setInterval(async () => {
+          // Si el usuario cerró la mini ventana emergente tras iniciar sesión
+          if (miniPopupRef && miniPopupRef.closed) {
+            miniPopupRef = null;
+            el.loginGateStatusText.textContent = "Mini ventana cerrada · Verificando sesión...";
+            await fetch("/api/revisar_ahora", { method: "POST" }).catch(() => {});
+          }
+          try {
+            const r = await fetch("/api/estado_bot", { cache: "no-store" });
+            if (!r.ok) return;
+            const st = await r.json();
+            if (st && st.estado === "activo") {
+              el.loginGateStatus.classList.add("ok");
+              el.loginGateStatusText.textContent = "¡Sesión conectada! Entrando al Bot...";
+              if (miniPopupRef && !miniPopupRef.closed) {
+                try { miniPopupRef.close(); } catch (_) {}
+              }
+              setTimeout(() => {
+                closeLoginGate(true);
+                navigateTo("preguntas");
+                fetchAll(false);
+              }, 800);
+            }
+          } catch (_) {}
+        }, 2000);
+      }
+
+      el.btnOpenMiniCashea.addEventListener("click", () => {
+        const w = Math.min(460, window.screen.availWidth - 20);
+        const h = Math.min(720, window.screen.availHeight - 40);
+        const left = Math.max(0, Math.round((window.screen.availWidth - w) / 2));
+        const top = Math.max(0, Math.round((window.screen.availHeight - h) / 2));
+        miniPopupRef = window.open(
+          "https://merchants.cashea.app/login",
+          "CasheaMiniLogin",
+          `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
+        );
+        if (!miniPopupRef) {
+          showToast("Permite ventanas emergentes o toca 'Abrir en Cashea'");
+          return;
+        }
+        el.loginGateStatusText.textContent = "Inicia sesión en la mini ventana abierta...";
+        startLoginWatcher();
+      });
+
+      el.btnOpenPcBotLogin.addEventListener("click", async () => {
+        el.btnOpenPcBotLogin.disabled = true;
+        el.btnOpenPcBotLogin.textContent = "Abriendo ventana en PC...";
+        try {
+          const resp = await fetch("/api/iniciar_bot_login", { method: "POST" });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) throw new Error(data.detail || `HTTP ${resp.status}`);
+          el.loginGateStatusText.textContent = data.mensaje || "Ventana abierta en PC. Inicia sesión y espera unos segundos...";
+          showToast(data.mensaje || "Ventana de login abierta en PC");
+          startLoginWatcher();
+        } catch (err) {
+          showToast("No se pudo abrir en PC: " + err.message);
+        } finally {
+          setTimeout(() => {
+            el.btnOpenPcBotLogin.disabled = false;
+            el.btnOpenPcBotLogin.textContent = "💻 Abrir ventana de login del Bot (PC)";
+          }, 2000);
+        }
+      });
+
+      el.btnEnterBotNow.addEventListener("click", () => {
+        closeLoginGate(true);
+        navigateTo("preguntas");
+        fetchAll(false);
+      });
+
+      el.btnReopenLoginGate.addEventListener("click", openLoginGate);
+
+      async function handleSwitchAccount() {
+        if (!confirm("¿Cerrar la sesión actual de Cashea y abrir el login para entrar con otro usuario y contraseña?")) {
+          return;
+        }
+        try {
+          const resp = await fetch("/api/cambiar_cuenta", { method: "POST" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          state.preguntas = [];
+          state.drafts.clear();
+          state.knownHashes.clear();
+          renderQuestions(false);
+          showToast("Cerrando sesión... Abre la pantalla de login para ingresar otra cuenta");
+          closeDrawer();
+        } catch (err) {
+          showToast("No se pudo cambiar de cuenta: " + err.message);
+        }
+      }
+
+      document.getElementById("btnSwitchAccountSidebar").addEventListener("click", handleSwitchAccount);
+      document.getElementById("btnSwitchAccountPage").addEventListener("click", handleSwitchAccount);
+
+      // Live Polling
+      function renderBotBanner(st) {
+        if (!st) return;
+        const estado = st.estado || "iniciando";
+        el.botBanner.className = "bot-banner " + estado;
+        el.botBannerTitle.textContent = BOT_TITLES[estado] || "Estado del bot";
+        el.botBannerMsg.textContent = st.mensaje || "";
+        const needsLogin = estado === "requiere_login" || estado === "requiere_verificacion" || estado === "iniciando";
+        el.btnBannerConfig.style.display = needsLogin ? "inline-flex" : "none";
+        el.btnReopenLoginGate.style.display = needsLogin ? "inline-flex" : "none";
+
+        if (st.comercio_actual) {
+          const nameEl = document.getElementById("sidebarMerchantName");
+          const avatarEl = document.getElementById("sidebarMerchantAvatar");
+          const accStoreEl = document.getElementById("accountStoreDisplay");
+          if (nameEl) nameEl.textContent = st.comercio_actual;
+          if (accStoreEl) accStoreEl.textContent = st.comercio_actual;
+          if (avatarEl) {
+            const parts = st.comercio_actual.trim().split(/\s+/).filter(Boolean);
+            avatarEl.textContent = (parts.slice(0, 2).map((w) => w[0]).join("") || "C").toUpperCase();
+          }
+        }
+      }
+
+      function notifyNewInBrowser(newItems) {
+        if (!newItems.length) return;
+        playChime();
+        const title = newItems.length === 1
+          ? `Nueva pregunta: ${newItems[0].producto || "Cashea"}`
+          : `${newItems.length} nuevas preguntas en Cashea`;
+        const body = newItems.length === 1
+          ? (newItems[0].pregunta || "")
+          : newItems.slice(0, 3).map((x) => `• ${x.pregunta}`).join("\n");
+        showToast(title);
+        if ("Notification" in window && Notification.permission === "granted" && state.soundEnabled) {
+          try { new Notification(title, { body }); } catch (_) {}
+        }
+      }
+
+      async function fetchAll(isAuto = false) {
+        if (!isAuto) setConnection("syncing", "Sync");
+        try {
+          const [rP, rS] = await Promise.all([
+            fetch("/api/preguntas", { cache: "no-store" }),
+            fetch("/api/estado_bot", { cache: "no-store" }),
+          ]);
+          if (!rP.ok) throw new Error(`HTTP ${rP.status}`);
+          const list = await rP.json();
+          const arr = Array.isArray(list) ? list : [];
+
+          if (state.initialLoaded) {
+            const newly = arr.filter(
+              (item) => item.estado === "pendiente" && item.es_nueva === true && item.hash && !state.knownHashes.has(item.hash)
+            );
+            if (newly.length) notifyNewInBrowser(newly);
+          }
+          arr.forEach((x) => { if (x.hash) state.knownHashes.add(x.hash); });
+          state.initialLoaded = true;
+          state.preguntas = arr;
+
+          if (rS.ok) renderBotBanner(await rS.json());
+
+          setConnection("online", "En línea");
+          el.lastSyncText.textContent = "Actualizado " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          renderQuestions(isAuto);
+        } catch (_) {
+          setConnection("offline", "Sin red");
+        }
+      }
+
+      // Events
+      el.btnCheckNow.addEventListener("click", async () => {
+        el.btnCheckNow.disabled = true;
+        try {
+          await fetch("/api/revisar_ahora", { method: "POST" });
+          showToast("Revisión inmediata solicitada");
+          setTimeout(() => fetchAll(false), 2000);
+        } finally {
+          setTimeout(() => { el.btnCheckNow.disabled = false; }, 1500);
+        }
+      });
+
+      el.refreshBtn.addEventListener("click", () => fetchAll(false));
+
+      el.tabPendientes.addEventListener("click", () => {
+        state.tab = "pendientes";
+        el.tabPendientes.classList.add("active");
+        el.tabHistorial.classList.remove("active");
+        renderQuestions(false);
+      });
+
+      el.tabHistorial.addEventListener("click", () => {
+        state.tab = "historial";
+        el.tabHistorial.classList.add("active");
+        el.tabPendientes.classList.remove("active");
+        renderQuestions(false);
+      });
+
+      document.getElementById("btnGoHistorial").addEventListener("click", () => {
+        navigateTo("preguntas");
+        el.tabHistorial.click();
+      });
+
+      el.searchInput.addEventListener("input", () => {
+        state.search = el.searchInput.value;
+        el.clearSearchBtn.classList.toggle("visible", state.search.length > 0);
+        renderQuestions(false);
+      });
+
+      el.clearSearchBtn.addEventListener("click", () => {
+        el.searchInput.value = "";
+        state.search = "";
+        el.clearSearchBtn.classList.remove("visible");
+        el.searchInput.focus();
+        renderQuestions(false);
+      });
+
+      // Load initial config summary & quick replies
+      fetch("/api/config", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((cfg) => {
+          if (!cfg) return;
+          el.accountEmailDisplay.textContent = cfg.cashea_email || "Sin configurar";
+          el.kpiInterval.textContent = `${Math.round((cfg.intervalo_segundos || 600) / 60)} min (${cfg.horario_inicio || "08:00"}–${cfg.horario_fin || "00:00"})`;
+          if (Array.isArray(cfg.respuestas_rapidas)) {
+            state.quickReplies = cfg.respuestas_rapidas;
+          }
+        })
+        .catch(() => {});
+
+      fetchAll(false);
+      setInterval(() => fetchAll(true), REFRESH_MS);
+    })();
+  </script>
+</body>
+</html>
