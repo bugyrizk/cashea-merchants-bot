@@ -1,64 +1,38 @@
 # Estado y Punto de Control del Proyecto — Cashea Merchants Bot
 
-**Carpeta del proyecto:** `C:\Users\Usuario\.gemini\antigravity\scratch\cashea-merchants-bot`  
-**Última actualización:** 10/12/2026
+**Carpeta local:** `C:\Users\Usuario\.gemini\antigravity\scratch\cashea-merchants-bot`  
+**Repositorio GitHub (privado):** https://github.com/bugyrizk/cashea-merchants-bot  
+**Última actualización:** 11/12/2026
 
 ---
 
-## 1. Lo que ya está construido y probado
+## 1. Todo lo que ya está funcionando y guardado localmente
 
-- **Entorno virtual `.venv`** (Python 3.14.3) con todas las dependencias instaladas (`fastapi`, `uvicorn`, `playwright`, `google-genai`, `python-dotenv`) + navegador **Chromium** de Playwright.
-- **`servidor.py`** (FastAPI en `0.0.0.0:8000`):
-  - Persistencia atómica en `preguntas_cashea.json`, configuración local en `config_cashea.json` y estado del bot en `estado_bot.json`.
-  - Endpoints: `GET /`, `GET /api/preguntas`, `POST /api/nuevas` (deduplicación por `hash` + notificación push automática), `POST /api/responder`, `POST /api/marcar_publicada`, `GET/POST /api/config`, `GET /api/config/worker`, `GET/POST /api/estado_bot`, `POST /api/revisar_ahora`, `POST /api/notificaciones/probar`.
+- **Entorno virtual `.venv`** (Python 3.14.3) listo con `fastapi`, `uvicorn`, `playwright`, `google-genai`, `python-dotenv` y `pywebview` (Edge WebView2).
+- **App nativa de una sola ventana (`app_cashea.py` + `Abrir_Cashea_Bot.bat` + `Cambiar_Cuenta_Cashea.bat`):**
+  - Abre el login real de Cashea en **Microsoft Edge WebView2** nativo (sin bloqueo anti-bot de Playwright).
+  - Al iniciar sesión, cambia en la misma ventana a la interfaz del Bot manteniendo la sesión viva en `sesion_webview2/`.
+  - Soporte **multi-cuenta** (`🔄 Cambiar cuenta` / `POST /api/cambiar_cuenta` / `Cambiar_Cuenta_Cashea.bat`) que limpia cookies y almacenamiento y muestra el nombre del comercio activo en la barra lateral.
+- **Backend FastAPI (`servidor.py`, puerto `8000`):**
+  - Endpoints: `GET /` (con `Cache-Control: no-store`), `GET /manifest.webmanifest`, `GET /api/imagen_proxy` (caché local en `cache_imagenes/`), `GET /api/preguntas`, `POST /api/nuevas` (alertas **solo** para preguntas nuevas, nunca para pendientes anteriores ni respondidas), `POST /api/responder`, `POST /api/marcar_publicada`, `POST /api/reportar`, `POST /api/marcar_reportada`, `GET/POST /api/respuestas_rapidas`, `GET/POST /api/config`, `GET/POST /api/estado_bot`, `POST /api/revisar_ahora`, `POST /api/cambiar_cuenta`, `POST /api/iniciar_bot_login`, `POST /api/notificaciones/probar`.
   - Notificaciones push móviles integradas para **ntfy.sh** y **Telegram**.
-- **`dashboard_movil.html`** (Mobile-first en un solo archivo):
-  - Auto-refresco cada 15 s preservando lo que escribes en el textarea activo.
-  - Pestañas **Pendientes** e **Historial**, buscador, filtros por categoría, SKU, nombre del cliente, límite `0/500`, botones **Enviar a Cashea** y **Solo Copiar**.
-  - Panel móvil **⚙️ Cuenta y Notificaciones** + alertas y sonido en navegador + botón **Probar notificación**.
-- **`bot_cashea.py`**:
-  - Actualizado con los **selectores DOM reales verificados** en `https://merchants.cashea.app/preguntas`.
+- **Interfaz visual Cashea Merchant Web (`dashboard_movil.html`):**
+  - Copia visual y funcional de Cashea Merchants (barra lateral con todas las secciones y enlaces reales: *Órdenes*, *Cierre de caja*, *Movimientos*, *Beneficios del Club*, *Reportes*, *Tienda online → Inventario / Entregas / Preguntas*, *Ayuda*, *Mi Negocio*, *Tu cuenta*).
+  - **Preguntas:** fotos reales cacheadas localmente (`82×82`), ficha de producto ampliable, menú `⋮` (*Responder*, *Reportar* con modal oficial, *Ver producto*), botón principal **`Responder`**, campo de respuesta en blanco (`0/500`), botón **`⚡ Rápidas ▾`** con editor persistente de respuestas rápidas, y pestaña **`Respondidas`** cargada con el historial real.
+  - **Horario automático:** refresco cada **10 minutos (`600` s)** activo de **`08:00` a `00:00`** (8 am – 12 am), editable en **`⚙` Bot y Alertas**; acciones manuales disponibles a cualquier hora.
 
 ---
 
-## 2. Selectores reales verificados de Cashea Merchants (`/preguntas`)
+## 2. Cómo reanudar mañana en 1 clic
 
-- **URL de preguntas:** `https://merchants.cashea.app/preguntas`
-- **Pestaña Pendientes:** `#questions-tab-pending` (badge: `[data-testid="questions-pending-badge"]`)
-- **Tabla de preguntas:** `table tbody tr` (esperar a que desaparezcan las 10 filas *skeleton* iniciales y aparezca `button[aria-label="Acciones de la pregunta"]`).
-- **Columnas por fila (`td`):**
-  1. **Producto (`td:nth-child(1)`):** título en `p.luz-text-body-sb`, SKU en `p.luz-text-caption[data-color="secondary"]`.
-  2. **Pregunta (`td:nth-child(2)`):** pregunta en `p.luz-text-body-sb`, cliente en `p.luz-text-caption`.
-  3. **Fecha (`td:nth-child(3)`):** texto relativo (ej. `Nueva · hace alrededor de 1 hora`).
-  4. **Acciones (`td:nth-child(4)`):** botón de tres puntos `button[aria-label="Acciones de la pregunta"][data-testid="question-actions-<uuid>"]`.
-- **Flujo de respuesta:**
-  1. Clic en `button[data-testid="question-actions-<uuid>"]` → abre menú Radix `[role="menu"]`.
-  2. Clic en `[data-testid="question-answer-<uuid>"]` (**Responder**).
-  3. Modal sin `role="dialog"`: textarea exacto `[data-testid="answer-question-textarea"]` (`#answer-question-textarea`, `maxlength="500"`, evita el `<textarea>` oculto de Intercom).
-  4. Botón enviar: `button[data-testid="answer-question-submit"]` (**Responder**, habilitado al escribir texto) y cancelar: `button[data-testid="answer-question-cancel"]`.
+- **Modo recomendado (todo en uno — abre servidor + login/sesión Edge WebView2 + interfaz del Bot):**
+  - Doble clic en `Abrir_Cashea_Bot.bat` (o `Cambiar_Cuenta_Cashea.bat` para entrar con otra cuenta).
+- **Acceso desde el móvil (misma red Wi-Fi):**
+  - `http://192.168.0.105:8000` (o la IPv4 local que muestre `ipconfig`).
 
 ---
 
-## 3. Extensión de Chrome lista (solución sin reCAPTCHA)
+## 3. Pendiente para continuar mañana (cuando decidas)
 
-- **Hallazgo en `/login`:** `https://merchants.cashea.app/login` usa **Google reCAPTCHA Enterprise invisible**, que rechaza inicios de sesión dentro del navegador automatizado de Playwright (`Chrome for Testing`).
-- **Solución implementada en `extension_chrome/` (Manifest V3):**
-  - `manifest.json`, `background.js`, `content.js`, `popup.html`, `popup.js`.
-  - Corre directamente en tu **Google Chrome normal** sobre tu pestaña autenticada de `https://merchants.cashea.app/preguntas`.
-  - `servidor.py` ahora genera automáticamente la clasificación y borrador con **Gemini (`gemini-2.5-flash`)** al recibir preguntas nuevas desde la extensión y dispara notificaciones push (`ntfy.sh` / Telegram).
-  - Para instalarla en Chrome:
-    1. Abre `chrome://extensions`
-    2. Activa **Modo de desarrollador** (esquina superior derecha)
-    3. Haz clic en **Cargar descomprimida** y selecciona `C:\Users\Usuario\.gemini\antigravity\scratch\cashea-merchants-bot\extension_chrome`
-    4. Abre (o recarga) `https://merchants.cashea.app/preguntas` en Chrome: verás la pastilla verde **Cashea Bot · Activo** abajo a la derecha.
-
----
-
-## 4. Comandos rápidos para retomar
-
-```powershell
-cd C:\Users\Usuario\.gemini\antigravity\scratch\cashea-merchants-bot
-.\.venv\Scripts\python.exe servidor.py
-```
-Dashboard en PC: `http://127.0.0.1:8000`  
-Dashboard en móvil (misma red local): `http://192.168.0.105:8000`
+- Pulir cualquier detalle adicional de la interfaz o sincronización de otras secciones (ej. *Entregas* u *Órdenes*).
+- Empaquetado final en **app de escritorio Windows** y **app móvil Android / iOS (Capacitor con WebView nativo)**.
